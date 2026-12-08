@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starbas Coffee ? Hospitality POS & Kitchen Ecosystem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            espresso: '#2C1E16',
+            roasted: '#4A3525',
+            cream: '#F8F6F2',
+            parchment: '#EFECE6',
+            stoneborder: '#E6E1D8',
+            terracotta: '#C86D3B',
+            terracottadark: '#A85629',
+            sage: '#3D7A5D',
+            sagelight: '#EBF3EF',
+            amberwarm: '#D98A2B',
+            amberlight: '#FDF4E7',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #F8F6F2; color: #2C1E16; -webkit-tap-highlight-color: transparent; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #EFECE6; }
+    ::-webkit-scrollbar-thumb { background: #CFC7BA; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A89E8E; }
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-printable, #receipt-printable * { visibility: visible; }
+      #receipt-printable { position: absolute; left: 0; top: 0; width: 80mm; box-shadow: none !important; border: none !important; }
+    }
+    .receipt-edge {
+      background-image: linear-gradient(135deg, #ffffff 50%, transparent 50%), linear-gradient(225deg, #ffffff 50%, transparent 50%);
+      background-position: bottom left, bottom left; background-size: 12px 12px; background-repeat: repeat-x;
+    }
+    .menu-card { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+    .menu-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(44,30,22,.12); }
+    .menu-card .img-wrap img { transition: transform .45s ease; }
+    .menu-card:hover .img-wrap img { transform: scale(1.06); }
+    .img-wrap::after { content:''; position:absolute; inset:0; background: linear-gradient(to top, rgba(44,30,22,.45) 0%, rgba(44,30,22,.0) 45%); pointer-events:none; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="h-screen flex flex-col overflow-hidden select-none">
+
+  <!-- LOGIN / PORTAL -->
+<!-- LOGIN / PORTAL -->
+<div id="login-screen" class="fixed inset-0 z-[60] bg-[radial-gradient(ellipse_at_top,_#5A3E2B_0%,_#2C1E16_55%,_#160E0A_100%)] flex items-center justify-center p-4 overflow-y-auto">
+  <!-- Dekorasi cahaya lembut di latar belakang -->
+  <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-amber-500/15 blur-3xl"></div>
+  <div class="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-orange-600/15 blur-3xl"></div>
+
+  <div class="relative w-full max-w-5xl grid lg:grid-cols-2 gap-6 items-stretch my-auto">
+
+    <!-- Panel Kiri: Identitas & Suasana Kedai (Desktop) -->
+    <div class="hidden lg:flex flex-col justify-between rounded-3xl border border-amber-200/15 bg-gradient-to-br from-white/10 via-white/[0.04] to-transparent backdrop-blur-md p-8 text-cream shadow-2xl">
+      <div>
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3.5 mb-8">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-terracotta flex items-center justify-center font-extrabold text-white text-xl shadow-lg shadow-black/30 ring-1 ring-white/20">
+            SB
+          </div>
+          <div>
+            <div class="font-extrabold text-2xl tracking-tight text-white">STARBAS COFFEE</div>
+            <div class="inline-flex items-center gap-1.5 text-amber-200/85 text-xs font-medium mt-0.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Point of Sale &amp; Operations</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Headline -->
+        <div class="space-y-3">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/15 text-amber-200 border border-amber-300/20">
+            Internal Staff Access
+          </span>
+          <h1 class="text-3xl xl:text-4xl font-extrabold leading-tight text-white">
+            Mulai shift dengan cepat, rapi, dan terukur.
+          </h1>
+          <p class="text-stone-300/90 text-sm leading-relaxed max-w-md">
+            Kelola pesanan, alur dapur, dan ringkasan harian kedai dalam satu ruang kerja yang nyaman digunakan sepanjang jam sibuk.
+          </p>
+        </div>
+      </div>
+
+      <!-- Highlight Fitur Singkat -->
+      <div class="mt-8 pt-6 border-t border-white/10 grid grid-cols-3 gap-3 text-center">
+        <div class="rounded-2xl bg-black/20 border border-white/10 p-3">
+          <div class="text-amber-300 font-extrabold text-sm">Cepat</div>
+          <div class="text-[11px] text-stone-300/80 mt-0.5">Alur Kasir Ringkas</div>
+        </div>
+        <div class="rounded-2xl bg-black/20 border border-white/10 p-3">
+          <div class="text-amber-300 font-extrabold text-sm">Sinkron</div>
+          <div class="text-[11px] text-stone-300/80 mt-0.5">Order &amp; Dapur</div>
+        </div>
+        <div class="rounded-2xl bg-black/20 border border-white/10 p-3">
+          <div class="text-amber-300 font-extrabold text-sm">Terpantau</div>
+          <div class="text-[11px] text-stone-300/80 mt-0.5">Rekap Harian</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel Kanan: Kartu Form Login -->
+    <div class="bg-cream rounded-3xl border border-stoneborder shadow-2xl p-6 sm:p-8 flex flex-col justify-between">
+      <div>
+        <!-- Brand Header Mobile -->
+        <div class="flex items-center gap-3 mb-6 lg:hidden">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-terracotta flex items-center justify-center font-extrabold text-white text-lg shadow">
+            SB
+          </div>
+          <div>
+            <div class="font-extrabold text-lg text-espresso tracking-tight">STARBAS COFFEE</div>
+            <div class="text-xs text-stone-500">Portal Login Staf</div>
+          </div>
+        </div>
+
+        <!-- Judul Form -->
+        <div class="mb-5">
+          <h2 class="text-2xl font-extrabold text-espresso tracking-tight">Selamat Datang Kembali</h2>
+          <p class="text-sm text-stone-500 mt-1">Masuk menggunakan akun staf Anda untuk membuka workspace.</p>
+        </div>
+
+        <!-- Form Login -->
+        <form id="staff-login-form" class="space-y-3.5" autocomplete="off" onsubmit="event.preventDefault(); submitStaffLogin();">
+          <div>
+            <label for="login-username" class="block text-xs font-bold uppercase tracking-wider text-espresso/80 mb-1.5">
+              Nama Pengguna
+            </label>
+            <input
+              id="login-username"
+              name="username"
+              type="text"
+              maxlength="40"
+              autocomplete="username"
+              placeholder="Contoh: barista.rani"
+              class="w-full rounded-xl border border-stoneborder bg-white px-4 py-3 text-sm text-espresso placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="login-pin" class="block text-xs font-bold uppercase tracking-wider text-espresso/80">
+                PIN Akses
+              </label>
+            </div>
+            <input
+              id="login-pin"
+              name="pin"
+              type="password"
+              inputmode="numeric"
+              maxlength="12"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="w-full rounded-xl border border-stoneborder bg-white px-4 py-3 text-sm text-espresso placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-espresso/80 mb-1.5">Peran Akses</label>
+            <div class="grid grid-cols-2 gap-2 p-1 bg-parchment rounded-xl border border-stoneborder">
+              <button type="button" onclick="selectLoginRole('owner')" id="login-role-owner" class="login-role-btn px-3 py-2.5 rounded-lg text-sm font-bold bg-white text-espresso shadow-sm transition cursor-pointer">Owner</button>
+              <button type="button" onclick="selectLoginRole('cashier')" id="login-role-cashier" class="login-role-btn px-3 py-2.5 rounded-lg text-sm font-semibold text-stone-600 hover:text-espresso transition cursor-pointer">Kasir</button>
+            </div>
+          </div>
+
+          <!-- Pesan Error (opsional diaktifkan via JS) -->
+          <div id="login-error" class="hidden rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700">
+            Username atau kata sandi tidak sesuai.
+          </div>
+
+          <button
+            id="login-submit-btn"
+            type="submit"
+            class="w-full mt-2 rounded-xl bg-gradient-to-r from-terracotta to-amber-700 hover:brightness-105 active:scale-[0.99] text-white font-bold text-sm py-3.5 px-5 shadow-lg shadow-terracotta/25 transition cursor-pointer"
+          >
+            Masuk ke Workspace
+          </button>
+
+          <p class="text-[11px] text-stone-400 leading-relaxed">
+            Gunakan akun staf yang berwenang. Jangan bagikan PIN, pastikan keluar setelah selesai, dan gunakan perangkat tepercaya.
+          </p>
+        </form>
+
+        <!-- QR Menu Pengunjung -->
+        <div class="mt-5 pt-5 border-t border-stoneborder/70">
+          <div class="rounded-2xl bg-white border border-stoneborder p-3.5 flex items-center gap-3.5">
+            <div class="w-20 h-20 bg-cream border border-stoneborder rounded-xl p-1.5 shrink-0 flex items-center justify-center">
+              <svg id="login-qr-svg" viewBox="0 0 100 100" class="w-full h-full text-espresso" fill="currentColor" aria-label="QR Menu Pengunjung">
+                <rect x="8" y="8" width="28" height="28" rx="3"/><rect x="13" y="13" width="18" height="18" fill="white"/><rect x="17" y="17" width="10" height="10"/>
+                <rect x="64" y="8" width="28" height="28" rx="3"/><rect x="69" y="13" width="18" height="18" fill="white"/><rect x="73" y="17" width="10" height="10"/>
+                <rect x="8" y="64" width="28" height="28" rx="3"/><rect x="13" y="69" width="18" height="18" fill="white"/><rect x="17" y="73" width="10" height="10"/>
+                <rect x="42" y="10" width="6" height="16"/><rect x="52" y="14" width="6" height="12"/><rect x="42" y="42" width="16" height="16" rx="2"/>
+                <rect x="10" y="44" width="20" height="6"/><rect x="66" y="44" width="24" height="6"/><rect x="44" y="66" width="8" height="24"/><rect x="64" y="64" width="12" height="12"/><rect x="80" y="76" width="12" height="16"/>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="px-2 py-0.5 rounded-md bg-sagelight text-sage text-[10px] font-bold uppercase tracking-wider">Untuk Pengunjung</span>
+              </div>
+              <div class="font-bold text-espresso text-xs sm:text-sm">QR Menu / Web Menu Pelanggan</div>
+              <p class="text-[11px] text-stone-500 mt-0.5 leading-relaxed">
+                Pengunjung scan QR di meja untuk membuka menu digital—pesanan langsung masuk ke dapur &amp; denah meja.
+              </p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <a id="visitor-menu-link" href="?mode=visitor" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cream border border-stoneborder text-[11px] font-semibold text-espresso hover:bg-parchment transition">
+                  Buka Web Menu
+                </a>
+                <button type="button" onclick="copyVisitorLink()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cream border border-stoneborder text-[11px] font-semibold text-espresso hover:bg-parchment transition cursor-pointer">
+                  Salin Link
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Kecil -->
+      <div class="mt-5 pt-4 border-t border-stoneborder/70 flex items-center justify-between text-xs text-stone-400">
+        <span>STARBAS COFFEE</span>
+        <span>Hanya untuk staf internal</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+  <!-- VISITOR MODE (QR Self-Ordering) -->
+  <div id="visitor-screen" class="hidden fixed inset-0 z-[55] bg-[#F7F3EE] overflow-y-auto">
+    <div class="min-h-full">
+      <div class="bg-[radial-gradient(ellipse_at_top,_#4A3525_0%,_#2C1E16_60%,_#1b120d_100%)] text-cream pb-24">
+        <div class="max-w-6xl mx-auto px-4 md:px-6 pt-5 md:pt-7">
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-terracotta flex items-center justify-center font-extrabold text-white text-xl shadow-lg">SB</div>
+              <div>
+                <div class="font-extrabold text-xl md:text-2xl tracking-tight">Starbas Coffee</div>
+                <div class="text-amber-200/80 text-xs md:text-sm">Menu Digital ? Pesan dari Meja</div>
+              </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 border border-white/10 text-xs text-stone-200">
+              <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span> Bayar di awal di kasir, lalu diteruskan ke dapur
+            </div>
+          </div>
+          <div class="grid lg:grid-cols-3 gap-4 items-end">
+            <div class="lg:col-span-2">
+              <h1 class="text-3xl md:text-4xl font-extrabold leading-tight mb-2">Nikmati menu favorit, langsung dari meja Anda.</h1>
+              <p class="text-stone-300 text-sm md:text-base max-w-2xl">Pilih meja, jelajahi semua makanan dan minuman, lalu kirim pesanan. Tim kami akan mengantar pesanan dan tagihan ke meja Anda. Pembayaran bisa dilakukan <span class="text-amber-200 font-semibold">Tunai</span> atau <span class="text-amber-200 font-semibold">QRIS</span>.</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-4">
+              <div class="text-xs text-amber-200/80 font-semibold uppercase tracking-wider mb-1">Meja Terpilih</div>
+              <div id="visitor-selected-table-label" class="font-extrabold text-lg">Belum memilih meja</div>
+              <div id="visitor-selected-table-note" class="text-xs text-stone-300 mt-1">Pilih meja yang tersedia untuk mulai memesan.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 md:px-6 -mt-14 pb-32 space-y-5">
+        <div class="bg-white rounded-3xl border border-stoneborder shadow-sm p-4 md:p-5">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-extrabold text-espresso text-lg">Pilih Meja</h2>
+              <p class="text-sm text-stone-500">Meja penuh/tidak tersedia tidak dapat dipilih. Gunakan QR di meja untuk mengisi otomatis.</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-stone-500">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sage"></span>Tersedia</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>Penuh/Terisi</span>
+            </div>
+          </div>
+          <div id="visitor-table-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-stoneborder shadow-sm p-4 md:p-5">
+          <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between mb-4">
+            <div>
+              <h2 class="font-extrabold text-espresso text-lg">Menu Starbas</h2>
+              <p class="text-sm text-stone-500">Semua makanan dan minuman ditampilkan. Pilih kategori untuk mempercepat pencarian.</p>
+            </div>
+            <div class="relative w-full lg:w-72">
+              <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+              <input id="visitor-menu-search" oninput="renderVisitorMenu()" type="text" maxlength="60" placeholder="Cari menu..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stoneborder bg-cream text-sm focus:outline-none focus:border-terracotta">
+            </div>
+          </div>
+          <div id="visitor-category-tabs" class="flex gap-2 overflow-x-auto pb-1 mb-4"></div>
+          <div id="visitor-menu-list" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-stoneborder z-[56]">
+      <div class="max-w-6xl mx-auto px-4 md:px-6 py-3 md:py-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="text-[11px] text-stone-500">Total Pesanan</div>
+          <div class="flex items-baseline gap-2">
+            <div id="visitor-total" class="font-mono font-extrabold text-xl text-espresso">Rp 0</div>
+            <div id="visitor-item-count" class="text-xs text-stone-500">0 item</div>
+          </div>
+          <div id="visitor-table-warning" class="text-[11px] text-red-600 mt-0.5 hidden">Pilih meja tersedia sebelum mengirim pesanan.</div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="clearVisitorCart()" class="px-4 py-3 rounded-xl border border-stoneborder bg-cream text-sm font-bold text-stone-600 hover:bg-parchment transition">Reset</button>
+          <button id="visitor-submit-btn" onclick="submitVisitorOrder()" class="px-5 py-3 rounded-xl bg-terracotta hover:bg-terracottadark text-white font-bold text-sm shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed">Kirim Pesanan ke Kasir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="hidden h-screen flex flex-col overflow-hidden">
+  <!-- TOP OPERATIONAL STATUS BAR -->
+  <header class="bg-espresso text-cream px-3 md:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-roasted shrink-0 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-terracotta flex items-center justify-center font-extrabold text-white tracking-tight text-lg shadow-inner">SB</div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold tracking-tight text-sm md:text-base">STARBAS COFFEE</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-roasted text-amber-200 font-medium">Roastery & Eatery ? #01</span>
+        </div>
+        <div class="text-[11px] text-stone-300 flex items-center gap-2">
+          <span id="live-clock" class="font-mono">14:30:00</span>
+          <span>?</span>
+          <span id="header-shift-label">Shift 1 (08:00 - 16:00)</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 md:gap-3 flex-wrap">
+      <button onclick="openQrCustomerModal()" class="flex items-center gap-1.5 bg-roasted hover:bg-[#5B4230] text-amber-100 border border-[#684C38] px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+        <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm12 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 16a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm12 0h.01M19 16h.01M15 20h.01M19 20h.01M17 18h.01"/></svg>
+        <span class="hidden sm:inline">Simulasi QR Menu</span>
+      </button>
+      <button id="network-toggle-btn" onclick="toggleNetworkMode()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-sage/20 border-sage/50 text-emerald-200">
+        <span id="network-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="network-label">Online</span>
+        <span id="sync-queue-badge" class="hidden ml-1 px-1.5 py-0.5 rounded-md bg-amberwarm text-espresso font-mono text-[10px] font-bold">0 Antrean</span>
+      </button>
+      <div class="flex items-center gap-2 bg-roasted px-2.5 py-1.5 rounded-xl border border-[#684C38]">
+        <div class="w-7 h-7 rounded-lg bg-cream/10 flex items-center justify-center"><svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+        <div class="leading-tight">
+          <div id="header-user-name" class="text-xs font-bold text-cream">Owner</div>
+          <div id="header-user-role" class="text-[10px] text-stone-300">Akses Penuh</div>
+        </div>
+        <button onclick="logoutApp()" class="ml-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="low-stock-banner" class="hidden bg-amberlight border-b border-amber-300 px-4 py-1.5 flex items-center justify-between text-xs text-amber-950 shrink-0">
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded-md bg-amberwarm text-white font-bold text-[10px] uppercase tracking-wider">Stok Menipis</span>
+      <span id="low-stock-banner-text" class="font-medium">Beberapa bahan baku mendekati batas minimum.</span>
+    </div>
+    <button onclick="switchTab('inventory')" class="underline font-bold text-terracottadark hover:text-espresso">Cek & Buat PO &rarr;</button>
+  </div>
+
+  <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+    <nav id="app-nav" class="bg-parchment border-b md:border-b-0 md:border-r border-stoneborder flex md:flex-col justify-around md:justify-start p-1.5 md:p-2.5 gap-1.5 md:w-24 lg:w-52 shrink-0 overflow-x-auto">
+      <button onclick="switchTab('pos')" id="nav-pos" class="nav-btn active flex flex-col lg:flex-row items-center gap-1.5 lg:gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-semibold transition relative">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <span class="whitespace-nowrap">Kasir & Order</span>
+      </button>
+      <button onclick="switchTab('tables')" id="nav-tables" class="nav-btn flex flex-col lg:flex-row items-center gap-1.5 lg:gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-semibold transition relative">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <span class="whitespace-nowrap">Denah Meja</span>
+        <span id="nav-table-badge" class="hidden lg:inline-flex ml-auto px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-terracotta text-white">3</span>
+      </button>
+      <button onclick="switchTab('kds')" id="nav-kds" class="nav-btn flex flex-col lg:flex-row items-center gap-1.5 lg:gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-semibold transition relative">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="whitespace-nowrap">Dapur & Bar</span>
+        <span id="nav-kds-badge" class="lg:ml-auto px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-espresso text-cream">2</span>
+      </button>
+      <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn flex flex-col lg:flex-row items-center gap-1.5 lg:gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-semibold transition relative">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        <span class="whitespace-nowrap">Stok & Resep</span>
+        <span id="nav-inv-badge" class="hidden lg:inline-flex ml-auto px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-red-600 text-white">!</span>
+      </button>
+      <button onclick="switchTab('shifts')" id="nav-shifts" class="nav-btn flex flex-col lg:flex-row items-center gap-1.5 lg:gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-semibold transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="whitespace-nowrap">Shift Karyawan</span>
+      </button>
+      <button onclick="switchTab('reports')" id="nav-reports" class="nav-btn flex flex-col lg:flex-row items-center gap-1.5 lg:gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-semibold transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="whitespace-nowrap">Laporan Keuangan</span>
+      </button>
+      <div class="hidden lg:block mt-auto p-3 rounded-2xl bg-cream border border-stoneborder text-xs">
+        <div class="text-stone-500 font-medium mb-1">Akun Aktif</div>
+        <div id="sidebar-user-name" class="font-bold text-sm text-espresso truncate">Owner</div>
+        <div class="mt-2 pt-2 border-t border-stoneborder flex items-center justify-between text-[11px]">
+          <span class="text-stone-500">Akses:</span>
+          <span id="sidebar-role-tag" class="font-bold text-sage">Full Access</span>
+        </div>
+        <button onclick="logoutApp()" class="mt-2.5 w-full px-3 py-2 rounded-lg bg-white border border-stoneborder hover:bg-red-50 hover:border-red-200 hover:text-red-700 font-semibold text-stone-600 transition">Keluar</button>
+      </div>
+    </nav>
+
+    <main class="flex-1 overflow-hidden relative">
+      <!-- VIEW POS -->
+      <section id="view-pos" class="h-full flex flex-col lg:flex-row overflow-hidden">
+        <div class="flex-1 flex flex-col overflow-hidden p-3 md:p-5">
+          <div id="incoming-orders-panel" class="mb-4 shrink-0 bg-white rounded-2xl border border-terracotta/30 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-amberlight/40 border-b border-stoneborder flex items-center justify-between gap-3">
+              <div>
+                <h2 class="font-extrabold text-sm text-espresso flex items-center gap-2">Pesanan Masuk <span id="incoming-orders-count" class="px-2 py-0.5 rounded-full bg-terracotta text-white text-[10px] font-bold">0</span></h2>
+                <p class="text-[11px] text-stone-500">Pesanan QR/Web Menu. Konfirmasi pembayaran di awal sebelum diteruskan ke Bar/Dapur.</p>
+              </div>
+            </div>
+            <div id="incoming-orders-list" class="p-3 grid gap-2 max-h-56 overflow-y-auto"></div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 mb-4 shrink-0">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="menu-search" type="text" oninput="renderMenuGrid()" placeholder="Cari kopi, croissant, pasta, atau kode menu..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-stoneborder text-sm focus:outline-none focus:border-terracotta transition" />
+            </div>
+            <button onclick="applyBundlePromo()" class="px-4 py-2.5 rounded-xl bg-amberlight border border-amber-300 text-amber-950 text-xs font-bold flex items-center justify-center gap-2 hover:bg-amber-100 transition shrink-0">
+              <span>? Paket Pagi: Kopi Susu + Croissant (-Rp 8.000)</span>
+            </button>
+          </div>
+          <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto pb-2 mb-3 shrink-0"></div>
+          <div id="menu-grid" class="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 pr-1 content-start"></div>
+        </div>
+
+        <aside class="w-full lg:w-[410px] xl:w-[440px] bg-white border-t lg:border-t-0 lg:border-l border-stoneborder flex flex-col h-[52vh] lg:h-full shrink-0 shadow-sm">
+          <div class="p-3.5 border-b border-stoneborder bg-cream/60 shrink-0">
+            <div class="grid grid-cols-3 gap-1.5 p-1 bg-parchment rounded-xl mb-2.5">
+              <button onclick="setOrderType('dine-in')" id="otype-dine-in" class="otype-btn py-1.5 rounded-lg text-xs font-bold transition">Dine-In</button>
+              <button onclick="setOrderType('takeaway')" id="otype-takeaway" class="otype-btn py-1.5 rounded-lg text-xs font-bold transition">Takeaway</button>
+              <button onclick="setOrderType('delivery')" id="otype-delivery" class="otype-btn py-1.5 rounded-lg text-xs font-bold transition">Delivery / Ojol</button>
+            </div>
+            <div id="order-context-bar" class="flex items-center justify-between gap-2 text-xs"></div>
+          </div>
+          <div class="px-3.5 py-2 border-b border-stoneborder bg-sagelight/50 flex items-center justify-between gap-2 text-xs shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-sage text-white flex items-center justify-center font-bold text-[11px] shrink-0">?</span>
+              <div id="selected-member-info" class="truncate"><span class="text-stone-500">Pelanggan Umum (Non-Member)</span></div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openMemberModal()" class="px-2.5 py-1 rounded-lg bg-white border border-stoneborder hover:border-sage font-semibold text-espresso transition">Pilih Member</button>
+            </div>
+          </div>
+          <div id="cart-items-container" class="flex-1 overflow-y-auto p-3.5 space-y-2.5"></div>
+          <div class="px-3.5 py-2 border-t border-stoneborder bg-cream/40 flex items-center gap-1.5 overflow-x-auto shrink-0">
+            <button onclick="openSplitBillModal()" class="px-2.5 py-1.5 rounded-lg bg-white border border-stoneborder hover:bg-parchment text-xs font-semibold text-espresso whitespace-nowrap">Split Bill</button>
+            <button onclick="openMergeBillModal()" class="px-2.5 py-1.5 rounded-lg bg-white border border-stoneborder hover:bg-parchment text-xs font-semibold text-espresso whitespace-nowrap">Merge Meja</button>
+            <button onclick="openPromoModal()" class="px-2.5 py-1.5 rounded-lg bg-white border border-stoneborder hover:bg-parchment text-xs font-semibold text-terracottadark whitespace-nowrap">% Promo & Pajak</button>
+            <button onclick="attemptClearCart()" class="ml-auto px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-semibold text-red-700 whitespace-nowrap">Void / Hapus</button>
+          </div>
+          <div class="p-3.5 border-t border-stoneborder bg-white shrink-0">
+            <div class="space-y-1 text-xs mb-3">
+              <div class="flex justify-between text-stone-500"><span>Subtotal Item</span><span id="bill-subtotal" class="font-mono font-medium text-espresso">Rp 0</span></div>
+              <div id="bill-extra-row" class="hidden flex justify-between text-stone-500"><span id="bill-extra-label">Biaya Kemasan</span><span id="bill-extra-val" class="font-mono font-medium text-espresso">Rp 0</span></div>
+              <div id="bill-discount-row" class="hidden flex justify-between text-sage font-medium"><span id="bill-discount-label">Diskon Promo</span><span id="bill-discount-val" class="font-mono">-Rp 0</span></div>
+              <div class="flex justify-between text-stone-500"><span id="bill-tax-label">Service (5%) & PB1 (11%)</span><span id="bill-tax-val" class="font-mono font-medium text-espresso">Rp 0</span></div>
+              <div class="flex justify-between items-baseline pt-1.5 border-t border-dashed border-stoneborder"><span class="font-bold text-sm text-espresso">Total Tagihan</span><span id="bill-grand-total" class="font-mono font-extrabold text-lg text-espresso">Rp 0</span></div>
+            </div>
+            <div class="grid grid-cols-5 gap-2">
+              <button onclick="saveOrderToTable()" class="col-span-2 py-3 rounded-xl bg-parchment hover:bg-stoneborder text-espresso font-bold text-xs transition flex items-center justify-center gap-1.5"><span>Simpan / KDS</span></button>
+              <button onclick="openPaymentModal()" class="col-span-3 py-3 rounded-xl bg-terracotta hover:bg-terracottadark text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2"><span>Bayar Tagihan</span><span>&rarr;</span></button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- VIEW TABLES -->
+      <section id="view-tables" class="hidden h-full flex flex-col overflow-hidden p-4 md:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5 shrink-0">
+          <div>
+            <h1 class="text-xl font-extrabold text-espresso">Denah Lantai & Manajemen Meja</h1>
+            <p class="text-xs text-stone-500">Klik meja untuk membuka pesanan aktif, memindahkan tamu, atau menggabungkan tagihan.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-stoneborder font-medium"><span class="w-2.5 h-2.5 rounded-full bg-sage"></span> Kosong</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-stoneborder font-medium"><span class="w-2.5 h-2.5 rounded-full bg-terracotta"></span> Terisi</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-stoneborder font-medium"><span class="w-2.5 h-2.5 rounded-full bg-amberwarm"></span> Menunggu Bayar</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-stoneborder font-medium"><span class="w-2.5 h-2.5 rounded-full bg-stone-500"></span> Reservasi</span>
+            <button onclick="openMergeBillModal()" class="ml-1 px-3 py-1.5 rounded-xl bg-espresso text-cream font-semibold hover:bg-roasted transition">Gabung Meja (Merge)</button>
+          </div>
+        </div>
+        <div id="floor-plan-container" class="flex-1 overflow-y-auto space-y-6 pr-1"></div>
+      </section>
+
+      <!-- VIEW KDS -->
+      <section id="view-kds" class="hidden h-full flex flex-col overflow-hidden p-4 md:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 shrink-0">
+          <div>
+            <h1 class="text-xl font-extrabold text-espresso">Kitchen & Bar Display System (KDS)</h1>
+            <p class="text-xs text-stone-500">Tiket pesanan otomatis dipisah antara Stasiun Bar Kopi & Dapur Makanan.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="setKdsFilter('all')" id="kds-filter-all" class="kds-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-espresso text-cream">Semua Stasiun</button>
+            <button onclick="setKdsFilter('bar')" id="kds-filter-bar" class="kds-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-stoneborder text-espresso">? Bar Kopi</button>
+            <button onclick="setKdsFilter('kitchen')" id="kds-filter-kitchen" class="kds-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-stoneborder text-espresso">?? Dapur Makanan</button>
+          </div>
+        </div>
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
+          <div id="kds-tickets-area" class="lg:col-span-9 grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto pr-1">
+            <div id="kds-col-bar" class="bg-parchment/70 border border-stoneborder rounded-2xl p-3.5 flex flex-col">
+              <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-stoneborder">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-espresso text-amber-200 flex items-center justify-center text-sm">?</span>
+                  <div><h2 class="font-bold text-sm text-espresso">STASIUN BAR KOPI & MINUMAN</h2><span class="text-[11px] text-stone-500">Printer: EPSON-TM-BAR01 (Auto-Route)</span></div>
+                </div>
+                <span id="bar-ticket-count" class="px-2.5 py-0.5 rounded-full bg-espresso text-cream font-mono text-xs font-bold">0</span>
+              </div>
+              <div id="bar-tickets-list" class="space-y-3 overflow-y-auto flex-1"></div>
+            </div>
+            <div id="kds-col-kitchen" class="bg-parchment/70 border border-stoneborder rounded-2xl p-3.5 flex flex-col">
+              <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-stoneborder">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-terracotta text-white flex items-center justify-center text-sm">??</span>
+                  <div><h2 class="font-bold text-sm text-espresso">STASIUN DAPUR & PASTRY</h2><span class="text-[11px] text-stone-500">Printer: EPSON-TM-KITCHEN02</span></div>
+                </div>
+                <span id="kitchen-ticket-count" class="px-2.5 py-0.5 rounded-full bg-terracotta text-white font-mono text-xs font-bold">0</span>
+              </div>
+              <div id="kitchen-tickets-list" class="space-y-3 overflow-y-auto flex-1"></div>
+            </div>
+          </div>
+          <div class="lg:col-span-3 bg-espresso text-cream rounded-2xl p-4 flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-roasted">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-200">Log Printer Dapur & Bar</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+            <div id="printer-spool-log" class="flex-1 overflow-y-auto font-mono text-[11px] space-y-2 text-stone-300"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW INVENTORY -->
+      <section id="view-inventory" class="hidden h-full flex flex-col overflow-hidden p-4 md:p-6">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-4 shrink-0">
+          <div>
+            <h1 class="text-xl font-extrabold text-espresso">Manajemen Stok, Resep & Supplier</h1>
+            <p class="text-xs text-stone-500">Stok terpotong otomatis sesuai resep saat transaksi selesai. Tambah stok/bahan baku dari tombol di kanan.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-parchment p-1 rounded-xl border border-stoneborder">
+              <button onclick="setInvSubTab('stock')" id="inv-tab-stock" class="inv-sub-btn px-3 py-2 rounded-lg text-xs font-bold bg-white text-espresso shadow-sm whitespace-nowrap">Stok Bahan Baku</button>
+              <button onclick="setInvSubTab('recipes')" id="inv-tab-recipes" class="inv-sub-btn px-3 py-2 rounded-lg text-xs font-bold text-stone-600 whitespace-nowrap">Takaran Resep (BOM)</button>
+              <button onclick="setInvSubTab('po')" id="inv-tab-po" class="inv-sub-btn px-3 py-2 rounded-lg text-xs font-bold text-stone-600 whitespace-nowrap">Supplier & PO</button>
+            </div>
+            <button onclick="openAddStockModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-espresso text-cream text-xs font-bold hover:bg-roasted transition shadow-sm whitespace-nowrap">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>Tambah Stok / Bahan Baku</span>
+            </button>
+          </div>
+        </div>
+        <div id="inv-view-stock" class="flex-1 overflow-y-auto">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+            <div class="bg-white rounded-2xl border border-stoneborder p-3.5"><div class="text-[11px] text-stone-500">Total Bahan Baku</div><div id="inv-kpi-total" class="font-mono font-extrabold text-xl text-espresso mt-1">0</div></div>
+            <div class="bg-white rounded-2xl border border-stoneborder p-3.5"><div class="text-[11px] text-stone-500">Stok Menipis</div><div id="inv-kpi-low" class="font-mono font-extrabold text-xl text-red-600 mt-1">0</div></div>
+            <div class="bg-white rounded-2xl border border-stoneborder p-3.5"><div class="text-[11px] text-stone-500">Nilai Stok (Estimasi)</div><div id="inv-kpi-value" class="font-mono font-extrabold text-lg text-espresso mt-1">Rp 0</div></div>
+            <div class="bg-white rounded-2xl border border-stoneborder p-3.5"><div class="text-[11px] text-stone-500">Aksi Cepat</div><button onclick="openAddStockModal()" class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-terracottadark hover:text-espresso"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>Tambah stok sekarang</button></div>
+          </div>
+          <div id="inventory-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        </div>
+        <div id="inv-view-recipes" class="hidden flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 content-start"></div>
+        <div id="inv-view-po" class="hidden flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-stoneborder p-4 h-fit">
+            <h3 class="font-bold text-sm text-espresso mb-1">Buat Purchase Order (PO) Baru</h3>
+            <p class="text-xs text-stone-500 mb-4">Catat belanja bahan baku ke pemasok resmi Starbas.</p>
+            <div class="space-y-3 text-xs">
+              <div><label class="block font-semibold mb-1">Pilih Supplier</label><select id="po-supplier" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream"><option value="PT Roastery Nusantara">PT Roastery Nusantara (Biji Kopi)</option><option value="CV Dairy Segar Sentosa">CV Dairy Segar Sentosa (Susu & Cream)</option><option value="Toko Kemasan & Sirup Jaya">Toko Kemasan & Sirup Jaya</option><option value="Artisan Bakehouse Supply">Artisan Bakehouse Supply (Pastry)</option></select></div>
+              <div><label class="block font-semibold mb-1">Bahan Baku yang Dibeli</label><select id="po-ingredient" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream"></select></div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="block font-semibold mb-1">Jumlah Restock</label><input id="po-qty" type="number" value="2000" min="1" class="w-full p-2.5 rounded-xl border border-stoneborder font-mono" /></div>
+                <div><label class="block font-semibold mb-1">Total Harga Kulakan (Rp)</label><input id="po-cost" type="number" value="480000" min="1000" class="w-full p-2.5 rounded-xl border border-stoneborder font-mono" /></div>
+              </div>
+              <button onclick="createPurchaseOrder()" class="w-full py-2.5 rounded-xl bg-espresso hover:bg-roasted text-cream font-bold transition inline-flex items-center justify-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>Terbitkan PO & Terima Stok</button>
+            </div>
+          </div>
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-stoneborder p-4">
+            <h3 class="font-bold text-sm text-espresso mb-3">Riwayat Purchase Order & Pemasok</h3>
+            <div id="po-history-list" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW SHIFTS -->
+      <section id="view-shifts" class="hidden h-full flex flex-col overflow-hidden p-4 md:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 shrink-0">
+          <div>
+            <h1 class="text-xl font-extrabold text-espresso">Shift Karyawan</h1>
+            <p class="text-xs text-stone-500">Catat jam masuk & jam keluar karyawan untuk Shift 1 dan Shift 2. Halaman ini fokus ke absensi shift, tanpa RBAC atau petty cash.</p>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-amberlight border border-amber-200 text-amber-900 text-xs font-semibold">
+            Shift aktif: <span id="shift-active-label" class="font-bold">Shift 1</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 overflow-hidden">
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-stoneborder p-4 h-fit">
+            <h3 class="font-bold text-sm text-espresso mb-1">Catat Jam Masuk / Keluar</h3>
+            <p class="text-xs text-stone-500 mb-4">Isi nama karyawan, pilih shift, lalu simpan jam masuk atau jam keluar.</p>
+            <div class="space-y-3 text-xs">
+              <div><label class="block font-semibold mb-1">Nama Karyawan</label><input id="shift-employee-name" type="text" placeholder="Contoh: Nadia" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream focus:outline-none focus:border-terracotta"></div>
+              <div><label class="block font-semibold mb-1">Shift</label><select id="shift-type" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream font-semibold"><option value="Shift 1">Shift 1 (08:00 - 16:00)</option><option value="Shift 2">Shift 2 (16:00 - 22:00)</option></select></div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="block font-semibold mb-1">Jam Masuk</label><input id="shift-clock-in" type="time" class="w-full p-2.5 rounded-xl border border-stoneborder bg-white font-mono"></div>
+                <div><label class="block font-semibold mb-1">Jam Keluar</label><input id="shift-clock-out" type="time" class="w-full p-2.5 rounded-xl border border-stoneborder bg-white font-mono"></div>
+              </div>
+              <div><label class="block font-semibold mb-1">Catatan (opsional)</label><input id="shift-note" type="text" placeholder="Contoh: Lembur / izin pulang cepat" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream"></div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="clockInShift()" class="py-2.5 rounded-xl bg-sage hover:bg-[#31634B] text-white font-bold transition inline-flex items-center justify-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14"/></svg>Jam Masuk</button>
+                <button onclick="clockOutShift()" class="py-2.5 rounded-xl bg-terracotta hover:bg-terracottadark text-white font-bold transition inline-flex items-center justify-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg>Jam Keluar</button>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-stoneborder p-4 overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div><h3 class="font-bold text-sm text-espresso">Riwayat Jam Masuk & Keluar</h3><p class="text-[11px] text-stone-500">Shift 1 & Shift 2 tercatat terpisah.</p></div>
+              <div class="flex items-center gap-1.5 bg-parchment p-1 rounded-lg border border-stoneborder text-[11px]">
+                <button onclick="setShiftFilter('all')" id="shift-filter-all" class="shift-filter-btn px-2.5 py-1 rounded-md bg-white font-bold text-espresso shadow-sm">Semua</button>
+                <button onclick="setShiftFilter('Shift 1')" id="shift-filter-1" class="shift-filter-btn px-2.5 py-1 rounded-md font-semibold text-stone-600">Shift 1</button>
+                <button onclick="setShiftFilter('Shift 2')" id="shift-filter-2" class="shift-filter-btn px-2.5 py-1 rounded-md font-semibold text-stone-600">Shift 2</button>
+              </div>
+            </div>
+            <div class="overflow-auto flex-1">
+              <table class="w-full text-left border-collapse text-xs min-w-[640px]">
+                <thead><tr class="border-b border-stoneborder text-stone-500 uppercase text-[11px]"><th class="py-2.5 px-2">Tanggal</th><th class="py-2.5 px-2">Karyawan</th><th class="py-2.5 px-2">Shift</th><th class="py-2.5 px-2">Jam Masuk</th><th class="py-2.5 px-2">Jam Keluar</th><th class="py-2.5 px-2">Durasi</th><th class="py-2.5 px-2">Catatan</th></tr></thead>
+                <tbody id="shift-log-body" class="divide-y divide-stoneborder"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW REPORTS -->
+      <section id="view-reports" class="hidden h-full flex flex-col overflow-hidden p-4 md:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 shrink-0">
+          <div>
+            <h1 class="text-xl font-extrabold text-espresso">Laporan Keuangan Owner</h1>
+            <p class="text-xs text-stone-500">Akses khusus Owner. Pantau omzet, HPP, laba, dan performa berdasarkan Shift, Harian, Mingguan, Bulanan, atau Tahunan.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-parchment p-1 rounded-xl border border-stoneborder">
+              <button onclick="setReportPeriod('shift1')" id="rep-period-shift1" class="rep-period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-espresso shadow-sm">Shift 1</button>
+              <button onclick="setReportPeriod('shift2')" id="rep-period-shift2" class="rep-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600">Shift 2</button>
+              <button onclick="setReportPeriod('daily')" id="rep-period-daily" class="rep-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600">Harian</button>
+              <button onclick="setReportPeriod('weekly')" id="rep-period-weekly" class="rep-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600">Mingguan</button>
+              <button onclick="setReportPeriod('monthly')" id="rep-period-monthly" class="rep-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600">Bulanan</button>
+              <button onclick="setReportPeriod('yearly')" id="rep-period-yearly" class="rep-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600">Tahunan</button>
+            </div>
+          </div>
+        </div>
+        <div id="reports-owner-only" class="flex-1 overflow-y-auto space-y-4 pr-1">
+          <div class="p-3.5 rounded-2xl bg-amberlight border border-amber-200 text-amber-950 text-xs flex items-center justify-between gap-3">
+            <div><span class="font-bold">Filter aktif:</span> <span id="report-filter-label">Shift 1 (08:00-16:00)</span></div>
+            <div class="font-mono font-bold" id="report-period-range">Hari ini</div>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-stoneborder"><div class="text-xs text-stone-500 font-medium">Omzet Kotor</div><div id="kpi-gross-sales" class="font-mono font-extrabold text-xl text-espresso mt-1">Rp 0</div><div id="kpi-tx-count" class="text-[11px] text-sage font-semibold mt-1">0 Transaksi</div></div>
+            <div class="bg-white p-4 rounded-2xl border border-stoneborder"><div class="text-xs text-stone-500 font-medium">Estimasi HPP (COGS)</div><div id="kpi-cogs" class="font-mono font-extrabold text-xl text-terracottadark mt-1">Rp 0</div><div class="text-[11px] text-stone-400 mt-1">Dari gramasi resep</div></div>
+            <div class="bg-white p-4 rounded-2xl border border-stoneborder"><div class="text-xs text-stone-500 font-medium">Laba Kotor</div><div id="kpi-gross-profit" class="font-mono font-extrabold text-xl text-sage mt-1">Rp 0</div><div id="kpi-margin" class="text-[11px] font-mono font-bold text-sage mt-1">Margin: 0%</div></div>
+            <div class="bg-white p-4 rounded-2xl border border-stoneborder"><div class="text-xs text-stone-500 font-medium">Rata-Rata Struk</div><div id="kpi-aov" class="font-mono font-extrabold text-xl text-espresso mt-1">Rp 0</div><div id="kpi-period-note" class="text-[11px] text-stone-400 mt-1">Periode terpilih</div></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-white p-4 rounded-2xl border border-stoneborder">
+              <div class="flex items-center justify-between mb-4"><div><h3 class="font-bold text-sm text-espresso">Grafik Performa Periode</h3><p class="text-[11px] text-stone-500">Omzet berdasarkan filter yang dipilih</p></div><span id="report-chart-badge" class="px-2.5 py-1 rounded-lg bg-amberlight text-amber-900 font-bold text-[11px]">Shift 1</span></div>
+              <div id="report-chart" class="h-44 flex items-end gap-2 pt-4 px-2 border-b border-stoneborder"></div>
+            </div>
+            <div class="lg:col-span-5 bg-white p-4 rounded-2xl border border-stoneborder">
+              <h3 class="font-bold text-sm text-espresso mb-1">Ringkasan Shift 1 vs Shift 2</h3>
+              <p class="text-[11px] text-stone-500 mb-3">Perbandingan omzet harian</p>
+              <div id="shift-compare-list" class="space-y-2.5 text-xs"></div>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-stoneborder">
+            <h3 class="font-bold text-sm text-espresso mb-3">Riwayat Transaksi (Filter Aktif)</h3>
+            <div id="transactions-history-list" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+        <div id="reports-restricted" class="hidden flex-1 items-center justify-center">
+          <div class="max-w-md text-center bg-white rounded-3xl border border-stoneborder p-8 shadow-sm">
+            <div class="w-14 h-14 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-4"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div>
+            <h2 class="text-lg font-extrabold text-espresso mb-2">Laporan Keuangan Khusus Owner</h2>
+            <p class="text-sm text-stone-500">Akun Kasir tidak memiliki akses ke Laporan Keuangan. Silakan masuk sebagai Owner untuk melihat omzet, HPP, laba, dan filter laporan.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modifier-modal" class="hidden fixed inset-0 bg-espresso/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-stoneborder flex flex-col max-h-[90vh]">
+      <div class="p-4 bg-cream border-b border-stoneborder flex items-center justify-between">
+        <div><span id="mod-item-cat" class="text-[11px] font-bold uppercase tracking-wider text-terracotta">ESPRESSO BASED</span><h3 id="mod-item-name" class="font-extrabold text-lg text-espresso">Es Kopi Susu Starbas</h3></div>
+        <button onclick="closeModal('modifier-modal')" class="w-8 h-8 rounded-full bg-parchment hover:bg-stoneborder flex items-center justify-center font-bold text-espresso">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 text-xs">
+        <div id="mod-drink-section" class="space-y-4">
+          <div><label class="block font-bold text-espresso mb-1.5">Tingkat Gula (Sugar Level)</label><div class="grid grid-cols-3 gap-2"><button type="button" onclick="selectModOption('sugar', 'Normal Sugar')" class="mod-sugar-btn py-2 px-2 rounded-xl border font-semibold">Normal</button><button type="button" onclick="selectModOption('sugar', 'Less Sugar')" class="mod-sugar-btn py-2 px-2 rounded-xl border font-semibold">Less Sugar</button><button type="button" onclick="selectModOption('sugar', 'No Sugar')" class="mod-sugar-btn py-2 px-2 rounded-xl border font-semibold">No Sugar</button></div></div>
+          <div><label class="block font-bold text-espresso mb-1.5">Pilihan Susu (Milk Base)</label><div class="grid grid-cols-3 gap-2"><button type="button" onclick="selectModOption('milk', 'Fresh Milk', 0)" class="mod-milk-btn py-2 px-2 rounded-xl border font-semibold text-center">Fresh Milk<br><span class="text-[10px] text-stone-400">Gratis</span></button><button type="button" onclick="selectModOption('milk', 'Oat Milk', 8000)" class="mod-milk-btn py-2 px-2 rounded-xl border font-semibold text-center">Oat Milk<br><span class="text-[10px] text-terracotta">+Rp 8.000</span></button><button type="button" onclick="selectModOption('milk', 'Soy Milk', 6000)" class="mod-milk-btn py-2 px-2 rounded-xl border font-semibold text-center">Soy Milk<br><span class="text-[10px] text-terracotta">+Rp 6.000</span></button></div></div>
+          <div><label class="block font-bold text-espresso mb-1.5">Add-Ons Tambahan</label><div class="space-y-1.5">
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-stoneborder cursor-pointer hover:bg-cream"><span class="font-medium">Extra Espresso Shot (Arabica)</span><div class="flex items-center gap-2"><span class="font-mono text-terracotta font-semibold">+Rp 6.000</span><input type="checkbox" id="addon-shot" onchange="updateModifierTotal()" class="w-4 h-4 accent-terracotta" /></div></label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-stoneborder cursor-pointer hover:bg-cream"><span class="font-medium">Salted Caramel Drizzle</span><div class="flex items-center gap-2"><span class="font-mono text-terracotta font-semibold">+Rp 4.000</span><input type="checkbox" id="addon-caramel" onchange="updateModifierTotal()" class="w-4 h-4 accent-terracotta" /></div></label>
+          </div></div>
+        </div>
+        <div id="mod-food-section" class="hidden space-y-3">
+          <div><label class="block font-bold text-espresso mb-1.5">Tingkat Kepedasan / Penyajian</label><div class="grid grid-cols-3 gap-2"><button type="button" onclick="selectModOption('spice', 'No Spicy')" class="mod-spice-btn py-2 px-2 rounded-xl border font-semibold">No Spicy</button><button type="button" onclick="selectModOption('spice', 'Mild Spicy')" class="mod-spice-btn py-2 px-2 rounded-xl border font-semibold">Mild</button><button type="button" onclick="selectModOption('spice', 'Extra Spicy')" class="mod-spice-btn py-2 px-2 rounded-xl border font-semibold">Spicy</button></div></div>
+          <label class="flex items-center justify-between p-2.5 rounded-xl border border-stoneborder cursor-pointer hover:bg-cream"><span class="font-medium">Hangatkan di Oven (Warm Up)</span><input type="checkbox" id="addon-warmup" checked class="w-4 h-4 accent-terracotta" /></label>
+        </div>
+        <div><label class="block font-bold text-espresso mb-1">Catatan Khusus Barista / Dapur</label><input id="mod-custom-note" type="text" placeholder="Contoh: Es sedikit saja, pisah saus, alergi kacang..." class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream focus:outline-none focus:border-terracotta" /></div>
+      </div>
+      <div class="p-4 bg-cream border-t border-stoneborder flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 bg-white border border-stoneborder rounded-xl p-1"><button onclick="changeModQty(-1)" class="w-8 h-8 rounded-lg bg-parchment font-bold text-base">-</button><span id="mod-qty" class="w-7 text-center font-mono font-bold text-sm">1</span><button onclick="changeModQty(1)" class="w-8 h-8 rounded-lg bg-parchment font-bold text-base">+</button></div>
+        <button onclick="confirmAddModifiedItem()" class="flex-1 py-3 rounded-xl bg-terracotta hover:bg-terracottadark text-white font-bold text-xs sm:text-sm transition">Tambah ? <span id="mod-total-price" class="font-mono">Rp 0</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="payment-modal" class="hidden fixed inset-0 bg-espresso/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-stoneborder flex flex-col max-h-[92vh]">
+      <div class="p-4 bg-espresso text-cream flex items-center justify-between"><div><span class="text-[11px] uppercase tracking-wider text-amber-200 font-semibold">Penyelesaian Pembayaran</span><h3 class="font-extrabold text-lg">Total: <span id="pay-modal-total" class="font-mono text-amber-300">Rp 0</span></h3></div><button onclick="closeModal('payment-modal')" class="w-8 h-8 rounded-full bg-roasted flex items-center justify-center font-bold">&times;</button></div>
+      <div class="p-4 overflow-y-auto space-y-4 text-xs">
+        <div><label class="block font-bold text-espresso mb-2">Pilih Metode Pembayaran</label><div class="grid grid-cols-3 gap-2">
+          <button onclick="selectPayMethod('Tunai')" id="pm-Tunai" class="pm-btn p-2.5 rounded-xl border-2 border-terracotta bg-amberlight/50 font-bold text-center">?? Tunai</button>
+          <button onclick="selectPayMethod('QRIS')" id="pm-QRIS" class="pm-btn p-2.5 rounded-xl border border-stoneborder font-bold text-center">?? QRIS Dinamis</button>
+          <button onclick="selectPayMethod('Kartu Debit/Kredit')" id="pm-Kartu Debit/Kredit" class="pm-btn p-2.5 rounded-xl border border-stoneborder font-bold text-center">?? Kartu EDC</button>
+          <button onclick="selectPayMethod('GoPay / OVO / Dana')" id="pm-GoPay / OVO / Dana" class="pm-btn p-2.5 rounded-xl border border-stoneborder font-bold text-center">?? E-Wallet</button>
+          <button onclick="selectPayMethod('Transfer Bank')" id="pm-Transfer Bank" class="pm-btn p-2.5 rounded-xl border border-stoneborder font-bold text-center">?? Transfer</button>
+        </div></div>
+        <div id="pay-cash-section" class="bg-cream p-3.5 rounded-2xl border border-stoneborder space-y-3">
+          <div><label class="block font-bold mb-1">Uang Diterima (Rp)</label><input id="cash-received-input" type="number" oninput="calculateCashChange()" class="w-full p-3 rounded-xl border border-stoneborder bg-white font-mono font-extrabold text-base text-espresso" /></div>
+          <div class="flex flex-wrap gap-1.5"><button onclick="setQuickCash('exact')" class="px-3 py-1.5 rounded-lg bg-espresso text-cream font-semibold">Uang Pas</button><button onclick="setQuickCash(50000)" class="px-3 py-1.5 rounded-lg bg-white border border-stoneborder font-mono font-semibold">Rp 50.000</button><button onclick="setQuickCash(100000)" class="px-3 py-1.5 rounded-lg bg-white border border-stoneborder font-mono font-semibold">Rp 100.000</button><button onclick="setQuickCash(200000)" class="px-3 py-1.5 rounded-lg bg-white border border-stoneborder font-mono font-semibold">Rp 200.000</button></div>
+          <div class="flex justify-between items-center pt-2 border-t border-stoneborder"><span class="font-bold text-stone-600">Kembalian Pelanggan:</span><span id="cash-change-display" class="font-mono font-extrabold text-base text-sage">Rp 0</span></div>
+        </div>
+        <div id="pay-qris-section" class="hidden bg-cream p-4 rounded-2xl border border-stoneborder text-center space-y-2">
+          <div class="font-bold text-espresso">Scan QRIS Starbas Coffee</div>
+          <div class="w-36 h-36 mx-auto bg-white p-2.5 rounded-2xl border border-stoneborder flex items-center justify-center"><svg viewBox="0 0 100 100" class="w-full h-full text-espresso" fill="currentColor"><rect x="10" y="10" width="25" height="25" rx="3"/><rect x="15" y="15" width="15" height="15" fill="white"/><rect x="18" y="18" width="9" height="9"/><rect x="65" y="10" width="25" height="25" rx="3"/><rect x="70" y="15" width="15" height="15" fill="white"/><rect x="73" y="18" width="9" height="9"/><rect x="10" y="65" width="25" height="25" rx="3"/><rect x="15" y="70" width="15" height="15" fill="white"/><rect x="18" y="73" width="9" height="9"/><rect x="42" y="12" width="6" height="18"/><rect x="52" y="18" width="6" height="12"/><rect x="42" y="42" width="16" height="16" rx="2"/><rect x="12" y="44" width="20" height="6"/><rect x="66" y="44" width="22" height="6"/><rect x="44" y="66" width="8" height="22"/><rect x="64" y="64" width="12" height="12"/><rect x="80" y="76" width="10" height="14"/></svg></div>
+          <p class="text-[11px] text-stone-500">NMID: ID1026008899123 ? Otomatis terverifikasi saat pelanggan membayar.</p>
+        </div>
+      </div>
+      <div class="p-4 bg-cream border-t border-stoneborder"><button onclick="finalizeTransaction()" class="w-full py-3.5 rounded-xl bg-sage hover:bg-[#31634B] text-white font-bold text-sm shadow-md transition">Konfirmasi Lunas, Cetak Struk & Kirim KDS</button></div>
+    </div>
+  </div>
+
+  <div id="receipt-modal" class="hidden fixed inset-0 bg-espresso/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-parchment rounded-3xl max-w-sm w-full p-4 shadow-2xl border border-stoneborder flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between mb-3"><span class="text-xs font-bold text-sage flex items-center gap-1.5">? Transaksi Berhasil Diproses</span><button onclick="closeModal('receipt-modal')" class="w-7 h-7 rounded-full bg-white font-bold text-espresso">&times;</button></div>
+      <div id="receipt-printable" class="bg-white p-5 rounded-t-xl shadow-sm font-mono text-[11px] text-stone-800 overflow-y-auto leading-relaxed"></div>
+      <div class="h-3 receipt-edge mb-3"></div>
+      <div class="grid grid-cols-2 gap-2"><button onclick="window.print()" class="py-2.5 rounded-xl bg-espresso text-cream font-bold text-xs hover:bg-roasted transition">??? Cetak Struk (80mm)</button><button onclick="closeModal('receipt-modal')" class="py-2.5 rounded-xl bg-terracotta text-white font-bold text-xs hover:bg-terracottadark transition">Transaksi Baru</button></div>
+    </div>
+  </div>
+
+  <div id="split-bill-modal" class="hidden fixed inset-0 bg-espresso/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-stoneborder">
+      <div class="p-4 bg-cream border-b border-stoneborder flex items-center justify-between"><h3 class="font-extrabold text-base text-espresso">Split Bill (Pisah Tagihan)</h3><button onclick="closeModal('split-bill-modal')" class="w-8 h-8 rounded-full bg-parchment font-bold">&times;</button></div>
+      <div class="p-4 space-y-4 text-xs">
+        <div class="p-3 rounded-2xl bg-cream border border-stoneborder"><div class="font-bold mb-1">Opsi 1: Bagi Rata Per Orang (Equal Split)</div><div class="flex items-center gap-2 mt-2"><span>Jumlah Orang:</span><input id="split-pax-input" type="number" value="2" min="2" max="12" oninput="updateEqualSplitPreview()" class="w-16 p-1.5 rounded-lg border border-stoneborder font-mono font-bold text-center" /><span class="ml-auto font-mono font-bold text-terracottadark" id="split-pax-result">Rp 0 / org</span></div><button onclick="payOneEqualSplit()" class="mt-2.5 w-full py-2 rounded-xl bg-espresso text-cream font-bold">Bayar 1 Bagian Sekarang</button></div>
+        <div><div class="font-bold mb-1.5">Opsi 2: Pisahkan Item ke Tagihan Baru</div><div id="split-items-checklist" class="space-y-1.5 max-h-40 overflow-y-auto"></div><button onclick="executeItemSplit()" class="mt-3 w-full py-2.5 rounded-xl bg-terracotta text-white font-bold">Bayar Item Terpilih Secara Terpisah</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="merge-bill-modal" class="hidden fixed inset-0 bg-espresso/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-stoneborder">
+      <div class="p-4 bg-cream border-b border-stoneborder flex items-center justify-between"><h3 class="font-extrabold text-base text-espresso">Merge Bill (Gabung Tagihan Meja)</h3><button onclick="closeModal('merge-bill-modal')" class="w-8 h-8 rounded-full bg-parchment font-bold">&times;</button></div>
+      <div class="p-4 space-y-3 text-xs">
+        <p class="text-stone-500">Pilih dua meja yang sedang terisi untuk menggabungkan seluruh pesanan ke dalam satu tagihan.</p>
+        <div><label class="block font-bold mb-1">Meja Tujuan (Utama)</label><select id="merge-target-table" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream font-semibold"></select></div>
+        <div><label class="block font-bold mb-1">Meja Sumber (Digabungkan ke Utama)</label><select id="merge-source-table" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream font-semibold"></select></div>
+        <button onclick="executeMergeTables()" class="w-full py-3 rounded-xl bg-espresso text-cream font-bold hover:bg-roasted transition">Gabungkan Tagihan Meja</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="promo-modal" class="hidden fixed inset-0 bg-espresso/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-stoneborder">
+      <div class="p-4 bg-cream border-b border-stoneborder flex items-center justify-between"><h3 class="font-extrabold text-base text-espresso">Promo, Voucher & Pengaturan Pajak</h3><button onclick="closeModal('promo-modal')" class="w-8 h-8 rounded-full bg-parchment font-bold">&times;</button></div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="setDiscount('Happy Hour 15%', 15)" class="p-3 rounded-xl border border-stoneborder hover:border-terracotta text-left"><div class="font-bold text-espresso">? Happy Hour (15%)</div><div class="text-[11px] text-stone-500">Promo Sore 14:00-17:00</div></button>
+          <button onclick="setDiscount('Voucher STARBAS10', 10)" class="p-3 rounded-xl border border-stoneborder hover:border-terracotta text-left"><div class="font-bold text-espresso">??? STARBAS10 (10%)</div><div class="text-[11px] text-stone-500">Diskon Pelanggan Baru</div></button>
+        </div>
+        <div class="pt-2 border-t border-stoneborder"><label class="block font-bold mb-1">Diskon Manual (%) ? <span class="text-stone-400 font-normal">Maks 20% untuk Kasir</span></label><div class="flex gap-2"><input id="manual-discount-input" type="number" min="0" max="100" placeholder="Contoh: 25" class="flex-1 p-2.5 rounded-xl border border-stoneborder font-mono" /><button onclick="applyManualDiscount()" class="px-4 py-2.5 rounded-xl bg-espresso text-cream font-bold">Terapkan</button></div></div>
+        <div class="pt-2 border-t border-stoneborder flex items-center justify-between"><span class="font-bold">Terapkan Service Charge (5%) & PB1 (11%)</span><input id="tax-toggle-checkbox" type="checkbox" checked onchange="toggleTaxCharge(this.checked)" class="w-4 h-4 accent-terracotta" /></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="member-modal" class="hidden fixed inset-0 bg-espresso/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-stoneborder">
+      <div class="p-4 bg-cream border-b border-stoneborder flex items-center justify-between"><h3 class="font-extrabold text-base text-espresso">Member & Stamp Loyalitas Starbas</h3><button onclick="closeModal('member-modal')" class="w-8 h-8 rounded-full bg-parchment font-bold">&times;</button></div>
+      <div id="member-list-container" class="p-4 space-y-2.5 text-xs max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <div id="qr-customer-modal" class="hidden fixed inset-0 bg-espresso/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-cream rounded-[2rem] max-w-sm w-full overflow-hidden shadow-2xl border-4 border-espresso flex flex-col max-h-[88vh]">
+      <div class="p-4 bg-espresso text-cream flex items-center justify-between"><div><span class="text-[10px] uppercase tracking-widest text-amber-300 font-bold">QR Self-Order ? Scan Meja</span><h3 class="font-extrabold text-base">Starbas Mobile Menu</h3></div><button onclick="closeModal('qr-customer-modal')" class="w-7 h-7 rounded-full bg-roasted font-bold">&times;</button></div>
+      <div class="p-3 bg-amberlight border-b border-amber-200 flex items-center justify-between text-xs"><span class="font-bold text-amber-950">Meja Anda:</span><select id="qr-sim-table" class="bg-white border border-amber-300 rounded-lg px-2 py-1 font-bold text-espresso"></select></div>
+      <div id="qr-sim-menu-list" class="p-3.5 overflow-y-auto space-y-2.5 flex-1 text-xs"></div>
+      <div class="p-3.5 bg-white border-t border-stoneborder"><button onclick="submitQrCustomerOrder()" class="w-full py-3 rounded-xl bg-terracotta hover:bg-terracottadark text-white font-bold text-xs shadow-md transition">Kirim Pesanan Langsung ke Bar & Kasir</button></div>
+    </div>
+  </div>
+
+  </div>
+
+  <div id="add-stock-modal" class="hidden fixed inset-0 bg-espresso/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-stoneborder flex flex-col max-h-[92vh]">
+      <div class="p-4 bg-cream border-b border-stoneborder flex items-center justify-between">
+        <div><h3 class="font-extrabold text-base text-espresso">Tambah Stok / Bahan Baku</h3><p class="text-[11px] text-stone-500">Restock bahan yang ada atau tambah bahan baku baru.</p></div>
+        <button onclick="closeModal('add-stock-modal')" class="w-8 h-8 rounded-full bg-parchment hover:bg-stoneborder font-bold text-espresso">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-parchment rounded-xl">
+          <button onclick="setAddStockMode('existing')" id="add-stock-mode-existing" class="px-3 py-2 rounded-lg bg-white font-bold text-espresso shadow-sm">Restock Bahan Ada</button>
+          <button onclick="setAddStockMode('new')" id="add-stock-mode-new" class="px-3 py-2 rounded-lg font-semibold text-stone-600">Bahan Baku Baru</button>
+        </div>
+        <div id="add-stock-existing-fields" class="space-y-3">
+          <div><label class="block font-semibold mb-1">Pilih Bahan Baku</label><select id="add-stock-ingredient" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream"></select></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block font-semibold mb-1">Jumlah Tambah</label><input id="add-stock-qty" type="number" min="1" value="1000" class="w-full p-2.5 rounded-xl border border-stoneborder font-mono"></div>
+            <div><label class="block font-semibold mb-1">Total Biaya (Rp)</label><input id="add-stock-cost" type="number" min="0" value="0" class="w-full p-2.5 rounded-xl border border-stoneborder font-mono"></div>
+          </div>
+        </div>
+        <div id="add-stock-new-fields" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block font-semibold mb-1">Nama Bahan Baku</label><input id="new-ing-name" type="text" placeholder="Contoh: Sirup Caramel" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream"></div>
+            <div><label class="block font-semibold mb-1">Kategori</label><input id="new-ing-category" type="text" placeholder="Contoh: Syrup" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block font-semibold mb-1">Stok Awal</label><input id="new-ing-stock" type="number" min="0" value="0" class="w-full p-2.5 rounded-xl border border-stoneborder font-mono"></div>
+            <div><label class="block font-semibold mb-1">Min. Stok</label><input id="new-ing-min" type="number" min="0" value="0" class="w-full p-2.5 rounded-xl border border-stoneborder font-mono"></div>
+            <div><label class="block font-semibold mb-1">Unit</label><input id="new-ing-unit" type="text" value="gram" class="w-full p-2.5 rounded-xl border border-stoneborder font-mono"></div>
+          </div>
+          <div><label class="block font-semibold mb-1">Harga Modal / Unit (Rp)</label><input id="new-ing-cost" type="number" min="0" value="0" class="w-full p-2.5 rounded-xl border border-stoneborder font-mono"></div>
+        </div>
+        <div><label class="block font-semibold mb-1">Supplier / Catatan</label><input id="add-stock-note" type="text" placeholder="Contoh: Restock dari supplier harian" class="w-full p-2.5 rounded-xl border border-stoneborder bg-cream"></div>
+      </div>
+      <div class="p-4 bg-cream border-t border-stoneborder flex gap-2">
+        <button onclick="closeModal('add-stock-modal')" class="px-4 py-2.5 rounded-xl border border-stoneborder bg-white font-bold text-stone-600">Batal</button>
+        <button onclick="submitAddStock()" class="flex-1 px-4 py-2.5 rounded-xl bg-espresso hover:bg-roasted text-cream font-bold inline-flex items-center justify-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Simpan Stok</button>
+      </div>
+    </div>
+  </div>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+<script>
+    const formatRp = (num) => 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const safeText = (v, max=120) => String(v ?? '').replace(/[\u0000-\u001F\u007F]/g,'').trim().slice(0,max);
+    function sanitizeUrl(url){ try{ const u=new URL(String(url), window.location.origin); if(u.protocol==='http:'||u.protocol==='https:') return u.href; }catch{} return ''; }
+    function safeImg(url, fallback=''){ const u=sanitizeUrl(url); return u || fallback; }
+    let currentUser = null; // { role: 'owner'|'cashier'|'visitor', name: string }
+    let currentRole = 'manager';
+    let isOnline = true;
+    let offlineSyncQueue = [];
+    let addStockMode = 'existing';
+    let shiftFilter = 'all';
+    let reportPeriod = 'shift1';
+    let shiftLogs = [
+      { id:'SH-001', date:'2026-12-04', employee:'Raka', shift:'Shift 1', clockIn:'07:55', clockOut:'16:05', note:'Buka toko' },
+      { id:'SH-002', date:'2026-12-04', employee:'Nadia', shift:'Shift 1', clockIn:'08:00', clockOut:'16:00', note:'' },
+      { id:'SH-003', date:'2026-12-04', employee:'Dimas', shift:'Shift 2', clockIn:'15:55', clockOut:null, note:'Sedang berjalan' },
+    ];
+
+    let ingredients = [
+      { id: 'ING-01', name: 'Biji Kopi Arabica House Blend', category: 'Coffee Beans', stock: 2400, minStock: 1000, unit: 'gram', costPerUnit: 240 },
+      { id: 'ING-02', name: 'Fresh Milk Pasteurized', category: 'Dairy', stock: 4500, minStock: 2000, unit: 'ml', costPerUnit: 22 },
+      { id: 'ING-03', name: 'Oat Milk Barista Edition', category: 'Plant Milk', stock: 1200, minStock: 1000, unit: 'ml', costPerUnit: 45 },
+      { id: 'ING-04', name: 'Gula Aren Organik Cair', category: 'Syrup & Sweetener', stock: 1800, minStock: 600, unit: 'ml', costPerUnit: 35 },
+      { id: 'ING-05', name: 'Sirup Vanilla Madagascar', category: 'Syrup & Sweetener', stock: 550, minStock: 500, unit: 'ml', costPerUnit: 60 },
+      { id: 'ING-06', name: 'Matcha Uji Powder Grade A', category: 'Powder', stock: 420, minStock: 200, unit: 'gram', costPerUnit: 450 },
+      { id: 'ING-07', name: 'Cup Iced 12oz + Lid Starbas', category: 'Packaging', stock: 85, minStock: 50, unit: 'pcs', costPerUnit: 1200 },
+      { id: 'ING-08', name: 'Butter Croissant Frozen Dough', category: 'Bakery', stock: 18, minStock: 10, unit: 'pcs', costPerUnit: 9500 },
+      { id: 'ING-09', name: 'Spaghetti & Smoked Beef Pack', category: 'Kitchen', stock: 14, minStock: 8, unit: 'porsi', costPerUnit: 16500 },
+    ];
+
+    const menuCatalog = [
+      { id: 'MN-01', name: 'Es Kopi Susu Starbas', category: 'Espresso Based', station: 'bar', price: 28000, desc: 'Double ristretto house blend, fresh milk & gula aren organik.', img: 'https://images.unsplash.com/photo-1559496417-e7f25cb247f3?auto=format&fit=crop&w=600&q=80', recipe: [{ ingId: 'ING-01', qty: 18 }, { ingId: 'ING-02', qty: 130 }, { ingId: 'ING-04', qty: 25 }, { ingId: 'ING-07', qty: 1 }] },
+      { id: 'MN-02', name: 'Iced Caramel Macchiato', category: 'Espresso Based', station: 'bar', price: 35000, desc: 'Espresso shot di atas susu segar dingin & sirup vanilla.', img: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&q=80', recipe: [{ ingId: 'ING-01', qty: 18 }, { ingId: 'ING-02', qty: 150 }, { ingId: 'ING-05', qty: 20 }, { ingId: 'ING-07', qty: 1 }] },
+      { id: 'MN-03', name: 'V60 Manual Brew Gayo', category: 'Manual Brew', station: 'bar', price: 32000, desc: 'Single origin Aceh Gayo washed, notes floral & citrus.', img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80', recipe: [{ ingId: 'ING-01', qty: 15 }, { ingId: 'ING-07', qty: 1 }] },
+      { id: 'MN-04', name: 'Uji Matcha Oat Latte', category: 'Non-Coffee', station: 'bar', price: 38000, desc: 'Pure ceremonial Uji matcha dikocok dengan oat milk creamy.', img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80', recipe: [{ ingId: 'ING-06', qty: 12 }, { ingId: 'ING-03', qty: 160 }, { ingId: 'ING-07', qty: 1 }] },
+      { id: 'MN-05', name: 'French Butter Croissant', category: 'Pastry & Bakery', station: 'kitchen', price: 26000, desc: 'Croissant renyah berlapis mentega Prancis hangat.', img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80', recipe: [{ ingId: 'ING-08', qty: 1 }] },
+      { id: 'MN-06', name: 'Almond Pain au Chocolat', category: 'Pastry & Bakery', station: 'kitchen', price: 30000, desc: 'Pastry cokelat hitam dengan taburan kacang almond panggang.', img: 'https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&w=600&q=80', recipe: [{ ingId: 'ING-08', qty: 1 }] },
+      { id: 'MN-07', name: 'Truffle Smoked Beef Aglio Olio', category: 'Main Course', station: 'kitchen', price: 48000, desc: 'Spaghetti panggang bawang putih, smoked beef & minyak truffle.', img: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=600&q=80', recipe: [{ ingId: 'ING-09', qty: 1 }] },
+      { id: 'MN-08', name: 'Americano On The Rocks', category: 'Espresso Based', station: 'bar', price: 24000, desc: 'Double shot espresso arabica dengan air mineral dingin.', img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80', recipe: [{ ingId: 'ING-01', qty: 18 }, { ingId: 'ING-07', qty: 1 }] }
+    ];
+
+    let tables = [
+      { id: 'T1', name: 'Meja 01', zone: 'Indoor AC', seats: 2, status: 'occupied', guestName: 'Budi S.', since: '13:45', items: [{ uid: 101, menuId: 'MN-01', name: 'Es Kopi Susu Starbas', station: 'bar', basePrice: 28000, modPrice: 0, qty: 2, modifiers: ['Less Sugar', 'Fresh Milk'], note: '' },{ uid: 102, menuId: 'MN-05', name: 'French Butter Croissant', station: 'kitchen', basePrice: 26000, modPrice: 0, qty: 1, modifiers: ['Warm Up'], note: 'Potong dua' }]},
+      { id: 'T2', name: 'Meja 02', zone: 'Indoor AC', seats: 4, status: 'available', guestName: '', since: '', items: [] },
+      { id: 'T3', name: 'Meja 03', zone: 'Indoor AC', seats: 4, status: 'billing', guestName: 'Sinta & Tim', since: '13:10', items: [{ uid: 103, menuId: 'MN-07', name: 'Truffle Smoked Beef Aglio Olio', station: 'kitchen', basePrice: 48000, modPrice: 0, qty: 2, modifiers: ['Mild Spicy'], note: '' },{ uid: 104, menuId: 'MN-04', name: 'Uji Matcha Oat Latte', station: 'bar', basePrice: 38000, modPrice: 0, qty: 2, modifiers: ['No Sugar', 'Oat Milk'], note: '' }]},
+      { id: 'T4', name: 'Meja 04', zone: 'Indoor AC', seats: 6, status: 'reserved', guestName: 'Reservasi: Ibu Maya (15:30)', since: '15:30', items: [] },
+      { id: 'B1', name: 'Bar Seat 01', zone: 'Espresso Bar Counter', seats: 1, status: 'available', guestName: '', since: '', items: [] },
+      { id: 'B2', name: 'Bar Seat 02', zone: 'Espresso Bar Counter', seats: 1, status: 'occupied', guestName: 'Andi (Coffee Geek)', since: '14:15', items: [{ uid: 105, menuId: 'MN-03', name: 'V60 Manual Brew Gayo', station: 'bar', basePrice: 32000, modPrice: 0, qty: 1, modifiers: ['No Sugar'], note: 'Seduh 92?C' }]},
+      { id: 'O1', name: 'Terrace 01', zone: 'Outdoor Terrace', seats: 4, status: 'available', guestName: '', since: '', items: [] },
+      { id: 'O2', name: 'Terrace 02', zone: 'Outdoor Terrace', seats: 4, status: 'available', guestName: '', since: '', items: [] },
+    ];
+    let members = [
+      { id: 'MEM-01', name: 'Clarissa Putri', phone: '0812-8890-1122', tier: 'Gold Roaster', points: 420, stamps: 8 },
+      { id: 'MEM-02', name: 'Reza Gunawan', phone: '0813-7741-9001', tier: 'Silver Brewer', points: 185, stamps: 4 },
+      { id: 'MEM-03', name: 'Nadya Almira', phone: '0857-1122-3344', tier: 'Gold Roaster', points: 610, stamps: 9 },
+    ];
+    let kdsTickets = [
+      { id: 'ORD-1042', source: 'Dine-In ? Meja 01', time: '14:24', elapsedSec: 340, status: 'preparing', items: [{ name: '2x Es Kopi Susu Starbas', station: 'bar', mods: 'Less Sugar, Fresh Milk', done: true },{ name: '1x French Butter Croissant', station: 'kitchen', mods: 'Warm Up ? Note: Potong dua', done: false }] },
+      { id: 'ORD-1043', source: 'Dine-In ? Bar Seat 02', time: '14:28', elapsedSec: 95, status: 'new', items: [{ name: '1x V60 Manual Brew Gayo', station: 'bar', mods: 'No Sugar ? Note: Seduh 92?C', done: false }] }
+    ];
+    let purchaseOrders = [
+      { id: 'PO-2026-089', date: '04 Des 2026', supplier: 'PT Roastery Nusantara', item: 'Biji Kopi Arabica House Blend (5.000g)', total: 1200000, status: 'Diterima' },
+      { id: 'PO-2026-088', date: '03 Des 2026', supplier: 'CV Dairy Segar Sentosa', item: 'Fresh Milk Pasteurized (10.000ml)', total: 220000, status: 'Diterima' }
+    ];
+    let completedTransactions = [
+      { id: 'INV-091', time: '09:15', shift: 'Shift 1', dayOffset: 0, type: 'Dine-In (Meja 02)', method: 'QRIS', total: 89000, cogs: 26500, itemsSummary: '2x Es Kopi Susu, 1x Croissant' },
+      { id: 'INV-092', time: '10:40', shift: 'Shift 1', dayOffset: 0, type: 'Takeaway', method: 'Tunai', total: 64000, cogs: 19200, itemsSummary: '1x Caramel Macchiato, 1x Almond Pain' },
+      { id: 'INV-093', time: '17:20', shift: 'Shift 2', dayOffset: 0, type: 'Delivery (GoFood)', method: 'GoPay / OVO / Dana', total: 142000, cogs: 43000, itemsSummary: '2x Truffle Aglio Olio, 1x Americano' },
+      { id: 'INV-094', time: '13:50', shift: 'Shift 1', dayOffset: 0, type: 'Dine-In (Meja 01)', method: 'Tunai', total: 96000, cogs: 29800, itemsSummary: '2x Uji Matcha Oat Latte' },
+      { id: 'INV-090', time: '11:10', shift: 'Shift 1', dayOffset: -1, type: 'Takeaway', method: 'QRIS', total: 74000, cogs: 22000, itemsSummary: '2x Americano, 1x Croissant' },
+      { id: 'INV-089', time: '19:05', shift: 'Shift 2', dayOffset: -1, type: 'Dine-In (Meja 03)', method: 'Tunai', total: 156000, cogs: 51000, itemsSummary: '2x Aglio Olio, 2x Kopi Susu' },
+      { id: 'INV-088', time: '15:30', shift: 'Shift 1', dayOffset: -3, type: 'Dine-In (Meja 02)', method: 'QRIS', total: 112000, cogs: 36000, itemsSummary: '2x Matcha, 2x Croissant' },
+      { id: 'INV-087', time: '18:40', shift: 'Shift 2', dayOffset: -5, type: 'Takeaway', method: 'Tunai', total: 98000, cogs: 31000, itemsSummary: '2x Caramel Macchiato' },
+      { id: 'INV-086', time: '14:15', shift: 'Shift 1', dayOffset: -12, type: 'Delivery', method: 'QRIS', total: 210000, cogs: 68000, itemsSummary: '4x Kopi Susu, 2x Pastry' },
+      { id: 'INV-085', time: '20:10', shift: 'Shift 2', dayOffset: -20, type: 'Dine-In', method: 'Kartu Debit/Kredit', total: 185000, cogs: 59000, itemsSummary: '3x Main Course, 2x Minuman' },
+      { id: 'INV-084', time: '13:05', shift: 'Shift 1', dayOffset: -40, type: 'Dine-In', method: 'Tunai', total: 245000, cogs: 79000, itemsSummary: 'Catering kecil meeting' },
+      { id: 'INV-083', time: '19:30', shift: 'Shift 2', dayOffset: -75, type: 'Takeaway', method: 'QRIS', total: 132000, cogs: 42000, itemsSummary: '3x Kopi Susu, 1x Pastry' },
+    ];
+    let pettyCashLogs = [{ time: '08:05', type: 'in', amount: 1000000, note: 'Saldo Modal Awal Laci Kasir' },{ time: '11:30', type: 'out', amount: 35000, note: 'Beli 4 kantong es batu kristal tambahan' }];
+    let currentOrder = { type: 'dine-in', tableId: 'T2', deliveryPlatform: 'GoFood (Komisi 20%)', memberId: null, discountLabel: '', discountPercent: 0, discountFixed: 0, includeTax: true, items: [] };
+    let selectedCategory = 'Semua';
+    let kdsStationFilter = 'all';
+    let activeModContext = null;
+    let selectedPayMethod = 'Tunai';
+    let qrSimQuantities = { 'MN-01': 1, 'MN-05': 1 };
+
+    function saveSession(){
+      try{
+        if(currentUser && currentUser.role !== 'visitor') localStorage.setItem('starbas_session', JSON.stringify({role:currentUser.role, name:currentUser.name}));
+        else localStorage.removeItem('starbas_session');
+      }catch{}
+    }
+    function loadSession(){
+      try{
+        const raw = localStorage.getItem('starbas_session');
+        if(!raw) return null;
+        const d = JSON.parse(raw);
+        if(d && (d.role==='owner' || d.role==='cashier')) return { role:d.role, name:safeText(d.name,40) || (d.role==='owner'?'Owner':'Kasir') };
+      }catch{} return null;
+    }
+    function initApp() {
+      renderCategoryTabs(); renderMenuGrid(); renderOrderContextBar(); renderCart();
+      renderFloorPlan(); renderKdsBoard(); renderInventoryTable(); renderRecipesGrid(); renderPoHistory();
+      renderShiftLogs(); renderReports(); updateLowStockAlerts(); renderVisitorMenu(); renderIncomingOrders(); updateIncomingBadge();
+      addPrinterLog('SYSTEM READY: KDS Bar & Dapur terhubung via LAN.');
+      const link = document.getElementById('visitor-menu-link');
+      if (link) link.href = window.location.origin + window.location.pathname + '?mode=visitor';
+      const params = new URLSearchParams(window.location.search);
+      const mode = safeText(params.get('mode'), 20);
+      if (mode === 'visitor') {
+        currentUser = { role: 'visitor', name: 'Pengunjung QR' };
+        const table = safeText(params.get('table'), 10);
+        if (/^[A-Za-z0-9-]{1,10}$/.test(table)) window.__initialVisitorTable = table;
+      } else {
+        const saved = loadSession();
+        if (saved) { currentUser = saved; currentRole = saved.role === 'owner' ? 'manager' : 'cashier'; }
+      }
+      applySessionUI();
+      setInterval(() => {
+        const now = new Date();
+        const clock = document.getElementById('live-clock');
+        if (clock) clock.textContent = now.toTimeString().split(' ')[0];
+        kdsTickets.forEach(t => t.elapsedSec++);
+        const kdsView = document.getElementById('view-kds');
+        if (kdsView && !kdsView.classList.contains('hidden')) renderKdsBoard();
+      }, 1000);
+    }
+
+    let selectedLoginRole = 'owner';
+    let loginAttempts = 0;
+    let loginLockedUntil = 0;
+    const STAFF_ACCOUNTS = [
+      { role: 'owner', name: 'Raka (Owner)', pin: '1234' },
+      { role: 'cashier', name: 'Nadia (Kasir)', pin: '0000' }
+    ];
+    function setLoginError(msg='') {
+      const el = document.getElementById('login-error');
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); el.textContent=''; return; }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function selectLoginRole(role) {
+      if (role !== 'owner' && role !== 'cashier') return;
+      selectedLoginRole = role;
+      const ownerBtn = document.getElementById('login-role-owner');
+      const cashierBtn = document.getElementById('login-role-cashier');
+      ownerBtn.className = 'login-role-btn px-3 py-2.5 rounded-lg text-sm ' + (role==='owner' ? 'font-bold bg-white text-espresso shadow-sm' : 'font-semibold text-stone-600');
+      cashierBtn.className = 'login-role-btn px-3 py-2.5 rounded-lg text-sm ' + (role==='cashier' ? 'font-bold bg-white text-espresso shadow-sm' : 'font-semibold text-stone-600');
+      setLoginError('');
+    }
+    function submitStaffLogin() {
+      const now = Date.now();
+      if (now < loginLockedUntil) {
+        const sec = Math.ceil((loginLockedUntil - now)/1000);
+        setLoginError('Terlalu banyak percobaan. Coba lagi dalam ' + sec + ' detik.');
+        return;
+      }
+      const username = safeText(document.getElementById('login-username').value, 40);
+      const pin = safeText(document.getElementById('login-pin').value, 12);
+      if (!/^[0-9]{4,12}$/.test(pin)) { setLoginError('PIN harus 4-12 digit angka.'); return; }
+      if (username && !/^[a-zA-Z0-9 ._-]{2,40}$/.test(username)) { setLoginError('Nama pengguna mengandung karakter tidak valid.'); return; }
+      const account = STAFF_ACCOUNTS.find(a => a.role === selectedLoginRole && a.pin === pin);
+      if (!account) {
+        loginAttempts += 1;
+        if (loginAttempts >= 5) { loginLockedUntil = Date.now() + 30_000; loginAttempts = 0; setLoginError('Terlalu banyak percobaan. Coba lagi dalam 30 detik.'); }
+        else setLoginError('Nama pengguna, PIN, atau peran akses tidak sesuai.');
+        return;
+      }
+      loginAttempts = 0; loginLockedUntil = 0; setLoginError('');
+      currentUser = { role: account.role, name: username || account.name };
+      currentRole = account.role === 'owner' ? 'manager' : 'cashier';
+      document.getElementById('login-pin').value = '';
+      saveSession();
+      applySessionUI();
+      showToast('Berhasil masuk sebagai ' + esc(currentUser.name) + '.');
+    }
+    function loginAs(role) { // compatibility
+      if (role === 'visitor') { currentUser = { role:'visitor', name:'Pengunjung QR' }; applySessionUI(); return; }
+      selectLoginRole(role);
+      submitStaffLogin();
+    }
+
+    function logoutApp() {
+      currentUser = null;
+      try{ localStorage.removeItem('starbas_session'); }catch{}
+      const u = document.getElementById('login-username'); if (u) u.value = '';
+      const p = document.getElementById('login-pin'); if (p) p.value = '';
+      applySessionUI();
+    }
+
+    function copyVisitorLink() {
+      const link = window.location.origin + window.location.pathname + '?mode=visitor';
+      const input = document.getElementById('visitor-menu-link');
+      if (input) input.href = link;
+      navigator.clipboard?.writeText(link).then(()=>showToast('Link web menu pengunjung disalin.')).catch(()=>{
+        prompt('Salin link menu pengunjung:', link);
+      });
+    }
+
+    function applySessionUI() {
+      const login = document.getElementById('login-screen');
+      const app = document.getElementById('app-shell');
+      const visitor = document.getElementById('visitor-screen');
+      if (!currentUser) {
+        login.classList.remove('hidden'); app.classList.add('hidden'); visitor.classList.add('hidden');
+        return;
+      }
+      login.classList.add('hidden');
+      if (currentUser.role === 'visitor') {
+        visitor.classList.remove('hidden'); app.classList.add('hidden');
+        renderVisitorMenu();
+        return;
+      }
+      visitor.classList.add('hidden'); app.classList.remove('hidden');
+      const roleLabel = currentUser.role === 'owner' ? 'Akses Penuh' : 'Operasional (Tanpa Laporan Keuangan)';
+      document.getElementById('header-user-name').textContent = safeText(currentUser.name,40);
+      document.getElementById('header-user-role').textContent = roleLabel;
+      document.getElementById('sidebar-user-name').textContent = safeText(currentUser.name,40);
+      document.getElementById('sidebar-role-tag').textContent = currentUser.role === 'owner' ? 'Owner' : 'Kasir';
+      document.getElementById('sidebar-role-tag').className = 'font-bold ' + (currentUser.role === 'owner' ? 'text-sage' : 'text-amberwarm');
+      document.querySelectorAll('#app-nav .nav-btn').forEach(btn => btn.classList.remove('hidden'));
+      if (currentUser.role === 'cashier') document.getElementById('nav-reports').classList.add('hidden');
+      updateHeaderShiftLabel();
+      const defaultTab = currentUser.role === 'cashier' && !document.getElementById('view-reports').classList.contains('hidden') ? 'pos' : 'pos';
+      switchTab(defaultTab);
+      renderReports(); renderShiftLogs(); renderInventoryTable();
+    }
+
+    function requireOwner(actionLabel) {
+      if (currentUser && currentUser.role === 'owner') return true;
+      showToast((actionLabel || 'Fitur ini') + ' hanya tersedia untuk Owner.');
+      return false;
+    }
+    function switchTab(tabName) {
+      if (tabName === 'reports' && currentUser && currentUser.role !== 'owner') {
+        showToast('Laporan Keuangan khusus Owner.');
+        tabName = 'pos';
+      }
+      ['pos','tables','kds','inventory','shifts','reports'].forEach(v => {
+        const view = document.getElementById('view-'+v);
+        if (view) view.classList.add('hidden');
+        const btn = document.getElementById('nav-'+v);
+        if (btn) { btn.classList.remove('bg-espresso','text-cream','shadow-sm'); btn.classList.add('text-stone-600','hover:bg-stoneborder/60'); }
+      });
+      const target = document.getElementById('view-'+tabName);
+      if (target) target.classList.remove('hidden');
+      const activeBtn = document.getElementById('nav-'+tabName);
+      if (activeBtn) { activeBtn.classList.add('bg-espresso','text-cream','shadow-sm'); activeBtn.classList.remove('text-stone-600','hover:bg-stoneborder/60'); }
+      if (tabName==='tables') renderFloorPlan();
+      if (tabName==='kds') renderKdsBoard();
+      if (tabName==='inventory') { renderInventoryTable(); updateLowStockAlerts(); renderRecipesGrid(); renderPoHistory(); }
+      if (tabName==='shifts') renderShiftLogs();
+      if (tabName==='reports') renderReports();
+    }
+    function switchRole(role) { currentRole = role; }
+    function toggleNetworkMode() {
+      isOnline = !isOnline;
+      const btn=document.getElementById('network-toggle-btn'), dot=document.getElementById('network-dot'), label=document.getElementById('network-label');
+      if (isOnline) {
+        btn.className='flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-sage/20 border-sage/50 text-emerald-200';
+        dot.className='w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse'; label.textContent='Online';
+        if (offlineSyncQueue.length>0){ showToast('Koneksi pulih! Menyinkronkan '+offlineSyncQueue.length+' transaksi offline ke cloud...'); offlineSyncQueue=[]; updateSyncBadge(); }
+        else showToast('Koneksi Internet Online.');
+      } else {
+        btn.className='flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-amberwarm/25 border-amberwarm text-amber-200';
+        dot.className='w-2.5 h-2.5 rounded-full bg-amberwarm'; label.textContent='Mode Offline';
+        showToast('Mode Offline Aktif: Transaksi tetap berjalan & disimpan di antrean lokal.');
+      }
+    }
+    function updateSyncBadge(){ const b=document.getElementById('sync-queue-badge'); if(offlineSyncQueue.length>0){b.classList.remove('hidden');b.textContent=offlineSyncQueue.length+' Antrean';} else b.classList.add('hidden'); }
+
+    function renderCategoryTabs() {
+      const categories = ['Semua','Espresso Based','Manual Brew','Non-Coffee','Pastry & Bakery','Main Course'];
+      document.getElementById('category-tabs').innerHTML = categories.map(cat => {
+        const active = selectedCategory===cat;
+        return '<button onclick="selectCategory(\''+esc(cat)+'\')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition '+(active?'bg-espresso text-cream shadow-xs':'bg-white border border-stoneborder text-stone-600 hover:bg-parchment')+'">'+esc(cat)+'</button>';
+      }).join('');
+    }
+    function selectCategory(cat){ selectedCategory=cat; renderCategoryTabs(); renderMenuGrid(); }
+    function renderMenuGrid() {
+      const q = (document.getElementById('menu-search').value||'').toLowerCase();
+      const filtered = menuCatalog.filter(m => (selectedCategory==='Semua'||m.category===selectedCategory) && (m.name.toLowerCase().includes(q)||m.desc.toLowerCase().includes(q)));
+      const grid = document.getElementById('menu-grid');
+      grid.innerHTML = filtered.map(item => {
+        const isBar = item.station==='bar';
+        const stationBadge = isBar ? 'bg-espresso/80 text-amber-100' : 'bg-terracotta/90 text-white';
+        const stationLabel = isBar ? '? Bar' : '?? Kitchen';
+        return '<div onclick="openModifierModal(\''+item.id+'\')" class="menu-card bg-white rounded-2xl border border-stoneborder overflow-hidden cursor-pointer group flex flex-col">' +
+          '<div class="img-wrap relative h-36 sm:h-40 overflow-hidden bg-parchment">' +
+            '<img src="'+esc(safeImg(item.img))+'" alt="'+esc(item.name)+'" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display=\'none\'">' +
+            '<div class="absolute top-2.5 left-2.5 z-10"><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider '+stationBadge+' backdrop-blur-sm">'+stationLabel+'</span></div>' +
+            '<div class="absolute top-2.5 right-2.5 z-10"><span class="px-2 py-1 rounded-lg bg-white/90 backdrop-blur-sm font-mono text-[10px] font-bold text-espresso">'+item.id+'</span></div>' +
+            '<div class="absolute bottom-2.5 left-2.5 z-10"><span class="px-2.5 py-1 rounded-lg bg-black/35 backdrop-blur-sm text-[10px] font-semibold text-white">'+item.category+'</span></div>' +
+          '</div>' +
+          '<div class="p-3.5 flex flex-col flex-1">' +
+            '<h3 class="font-bold text-sm text-espresso group-hover:text-terracotta transition leading-snug">'+esc(item.name)+'</h3>' +
+            '<p class="text-[11px] text-stone-500 mt-1 line-clamp-2 leading-relaxed flex-1">'+esc(item.desc)+'</p>' +
+            '<div class="mt-3 pt-2.5 border-t border-stoneborder/70 flex items-center justify-between">' +
+              '<span class="font-mono font-extrabold text-sm text-espresso">'+formatRp(item.price)+'</span>' +
+              '<span class="w-8 h-8 rounded-xl bg-cream group-hover:bg-terracotta group-hover:text-white flex items-center justify-center font-bold text-base transition shadow-sm">+</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+    function setOrderType(type) {
+      currentOrder.type = type;
+      ['dine-in','takeaway','delivery'].forEach(t => {
+        const btn = document.getElementById('otype-'+t);
+        btn.className = t===type ? 'otype-btn py-1.5 rounded-lg text-xs font-bold bg-white text-espresso shadow-xs transition' : 'otype-btn py-1.5 rounded-lg text-xs font-bold text-stone-500 hover:text-espresso transition';
+      });
+      renderOrderContextBar(); renderCart();
+    }
+    function renderOrderContextBar() {
+      const bar = document.getElementById('order-context-bar');
+      if (currentOrder.type==='dine-in') {
+        const opts = tables.map(t => '<option value="'+t.id+'" '+(t.id===currentOrder.tableId?'selected':'')+'>'+t.name+' ('+t.zone+' ? '+(t.status==='available'?'Kosong':'Aktif')+')</option>').join('');
+        bar.innerHTML = '<span class="font-semibold text-stone-600">Pilih Meja:</span><select onchange="loadTableIntoPos(this.value)" class="flex-1 bg-white border border-stoneborder rounded-lg px-2.5 py-1.5 font-bold text-espresso">'+opts+'</select>';
+      } else if (currentOrder.type==='takeaway') {
+        bar.innerHTML = '<span class="font-semibold text-stone-600">Kemasan Takeaway:</span><span class="font-mono font-bold text-terracottadark bg-amberlight px-2.5 py-1 rounded-lg">+Rp 2.000 (Paper Bag & Cup Holder)</span>';
+      } else {
+        bar.innerHTML = '<span class="font-semibold text-stone-600">Platform Ojol:</span><select onchange="currentOrder.deliveryPlatform=this.value;renderCart();" class="flex-1 bg-white border border-stoneborder rounded-lg px-2.5 py-1.5 font-bold text-espresso"><option value="GoFood (Komisi 20%)">GoFood (+20% Komisi App)</option><option value="GrabFood (Komisi 20%)">GrabFood (+20% Komisi App)</option><option value="ShopeeFood (Komisi 15%)">ShopeeFood (+15% Komisi App)</option></select>';
+      }
+    }
+
+    function openModifierModal(menuId) {
+      const menu = menuCatalog.find(m=>m.id===menuId); if(!menu) return;
+      activeModContext = { menu, qty:1, sugar:'Normal Sugar', milk:'Fresh Milk', milkPrice:0, spice:'No Spicy' };
+      document.getElementById('mod-item-cat').textContent = menu.category;
+      document.getElementById('mod-item-name').textContent = menu.name;
+      document.getElementById('mod-qty').textContent = '1';
+      document.getElementById('mod-custom-note').value = '';
+      document.getElementById('addon-shot').checked = false;
+      document.getElementById('addon-caramel').checked = false;
+      if(menu.station==='bar'){ document.getElementById('mod-drink-section').classList.remove('hidden'); document.getElementById('mod-food-section').classList.add('hidden'); }
+      else { document.getElementById('mod-drink-section').classList.add('hidden'); document.getElementById('mod-food-section').classList.remove('hidden'); }
+      refreshModifierButtons(); updateModifierTotal(); document.getElementById('modifier-modal').classList.remove('hidden');
+    }
+    function selectModOption(group,val,extraPrice=0){ if(group==='sugar') activeModContext.sugar=val; if(group==='milk'){activeModContext.milk=val; activeModContext.milkPrice=extraPrice;} if(group==='spice') activeModContext.spice=val; refreshModifierButtons(); updateModifierTotal(); }
+    function refreshModifierButtons(){
+      document.querySelectorAll('.mod-sugar-btn').forEach(b=>{ const active=b.textContent.includes(activeModContext.sugar.split(' ')[0]); b.className='mod-sugar-btn py-2 px-2 rounded-xl border font-semibold '+(active?'border-terracotta bg-amberlight text-espresso':'border-stoneborder text-stone-600'); });
+      document.querySelectorAll('.mod-milk-btn').forEach(b=>{ const active=b.textContent.includes(activeModContext.milk); b.className='mod-milk-btn py-2 px-2 rounded-xl border font-semibold text-center '+(active?'border-terracotta bg-amberlight text-espresso':'border-stoneborder text-stone-600'); });
+      document.querySelectorAll('.mod-spice-btn').forEach(b=>{ const active=b.textContent.includes(activeModContext.spice.split(' ')[0]); b.className='mod-spice-btn py-2 px-2 rounded-xl border font-semibold '+(active?'border-terracotta bg-amberlight text-espresso':'border-stoneborder text-stone-600'); });
+    }
+    function changeModQty(delta){ activeModContext.qty=Math.max(1,activeModContext.qty+delta); document.getElementById('mod-qty').textContent=activeModContext.qty; updateModifierTotal(); }
+    function updateModifierTotal(){ let extra=0; if(activeModContext.menu.station==='bar'){ extra+=activeModContext.milkPrice; if(document.getElementById('addon-shot').checked) extra+=6000; if(document.getElementById('addon-caramel').checked) extra+=4000; } const total=(activeModContext.menu.price+extra)*activeModContext.qty; document.getElementById('mod-total-price').textContent=formatRp(total); }
+    function confirmAddModifiedItem(){
+      const m=activeModContext.menu; let modPrice=0, mods=[];
+      if(m.station==='bar'){ mods.push(activeModContext.sugar,activeModContext.milk); modPrice+=activeModContext.milkPrice; if(document.getElementById('addon-shot').checked){mods.push('+Extra Shot'); modPrice+=6000;} if(document.getElementById('addon-caramel').checked){mods.push('+Caramel Drizzle'); modPrice+=4000;} }
+      else { mods.push(activeModContext.spice); if(document.getElementById('addon-warmup').checked) mods.push('Warm Up'); }
+      const customNote=document.getElementById('mod-custom-note').value.trim();
+      currentOrder.items.push({ uid:Date.now()+Math.random(), menuId:m.id, name:m.name, station:m.station, basePrice:m.price, modPrice, qty:activeModContext.qty, modifiers:mods, note:customNote });
+      closeModal('modifier-modal'); renderCart(); showToast('Ditambahkan: '+activeModContext.qty+'x '+m.name);
+    }
+    function calculateBillBreakdown(itemsList=currentOrder.items){
+      const subtotal = itemsList.reduce((acc,it)=>acc+((it.basePrice+it.modPrice)*it.qty),0);
+      let extraCharge=0, extraLabel='';
+      if(itemsList.length>0){ if(currentOrder.type==='takeaway'){ extraCharge=2000; extraLabel='Biaya Kemasan Takeaway'; } else if(currentOrder.type==='delivery'){ const rate=currentOrder.deliveryPlatform.includes('15%')?0.15:0.20; extraCharge=Math.round(subtotal*rate); extraLabel='Markup '+currentOrder.deliveryPlatform.split(' ')[0]; } }
+      let discount=0; if(currentOrder.discountPercent>0) discount+=Math.round(subtotal*(currentOrder.discountPercent/100)); if(currentOrder.discountFixed>0) discount+=currentOrder.discountFixed; discount=Math.min(discount,subtotal);
+      const taxable=Math.max(0,subtotal+extraCharge-discount);
+      const serviceAndTax=currentOrder.includeTax?Math.round(taxable*0.16):0;
+      const grandTotal=taxable+serviceAndTax;
+      return {subtotal,extraCharge,extraLabel,discount,serviceAndTax,grandTotal};
+    }
+    function renderCart(){
+      const container=document.getElementById('cart-items-container');
+      if(currentOrder.items.length===0){
+        container.innerHTML='<div class="h-full flex flex-col items-center justify-center text-center text-stone-400 py-8"><div class="w-12 h-12 rounded-2xl bg-cream flex items-center justify-center text-xl mb-2">?</div><p class="text-xs font-semibold text-stone-500">Keranjang Pesanan Kosong</p><p class="text-[11px] mt-0.5">Pilih menu di sebelah kiri atau klik meja terisi.</p></div>';
+      } else {
+        container.innerHTML=currentOrder.items.map((item,idx)=>{
+          const lineTotal=(item.basePrice+item.modPrice)*item.qty;
+          return '<div class="p-2.5 rounded-2xl bg-cream/70 border border-stoneborder flex items-start justify-between gap-2"><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5"><span class="font-bold text-xs text-espresso truncate">'+item.name+'</span></div><div class="text-[11px] text-stone-500 mt-0.5">'+item.modifiers.join(' ? ')+'</div>'+ (item.note?'<div class="text-[11px] text-terracottadark font-medium mt-0.5">?? "'+item.note+'"</div>':'') +'<div class="font-mono font-bold text-xs text-espresso mt-1">'+formatRp(lineTotal)+'</div></div><div class="flex items-center gap-1 bg-white border border-stoneborder rounded-xl p-0.5 shrink-0"><button onclick="updateCartItemQty('+idx+',-1)" class="w-6 h-6 rounded-lg hover:bg-parchment font-bold text-xs">-</button><span class="w-5 text-center font-mono text-xs font-bold">'+item.qty+'</span><button onclick="updateCartItemQty('+idx+',1)" class="w-6 h-6 rounded-lg hover:bg-parchment font-bold text-xs">+</button></div></div>';
+        }).join('');
+      }
+      const b=calculateBillBreakdown();
+      document.getElementById('bill-subtotal').textContent=formatRp(b.subtotal);
+      const extraRow=document.getElementById('bill-extra-row'); if(b.extraCharge>0){extraRow.classList.remove('hidden');document.getElementById('bill-extra-label').textContent=b.extraLabel;document.getElementById('bill-extra-val').textContent=formatRp(b.extraCharge);} else extraRow.classList.add('hidden');
+      const discRow=document.getElementById('bill-discount-row'); if(b.discount>0){discRow.classList.remove('hidden');document.getElementById('bill-discount-label').textContent=currentOrder.discountLabel||'Diskon Promo';document.getElementById('bill-discount-val').textContent='-'+formatRp(b.discount);} else discRow.classList.add('hidden');
+      document.getElementById('bill-tax-label').textContent=currentOrder.includeTax?'Service (5%) & PB1 (11%)':'Pajak & Service (Nonaktif)';
+      document.getElementById('bill-tax-val').textContent=formatRp(b.serviceAndTax);
+      document.getElementById('bill-grand-total').textContent=formatRp(b.grandTotal);
+    }
+    function updateCartItemQty(index,delta){ currentOrder.items[index].qty+=delta; if(currentOrder.items[index].qty<=0) currentOrder.items.splice(index,1); renderCart(); }
+    function attemptClearCart(){ if(currentOrder.items.length===0) return; if(!(currentUser && currentUser.role==='owner')){ showToast('Akses ditolak: Void pesanan hanya untuk Owner.'); return; } currentOrder.items=[]; currentOrder.discountPercent=0; currentOrder.discountFixed=0; currentOrder.discountLabel=''; renderCart(); showToast('Pesanan di-void oleh Manajer.'); }
+
+    function saveOrderToTable(){
+      if(currentOrder.items.length===0){ showToast('Tambahkan minimal 1 menu terlebih dahulu.'); return; }
+      const nowStr = new Date().toTimeString().slice(0,5);
+      let sourceLabel = 'Takeaway';
+      if(currentOrder.type==='dine-in'){ const tbl=tables.find(t=>t.id===currentOrder.tableId); if(tbl){ tbl.status='occupied'; tbl.guestName=tbl.guestName||'Tamu Walk-in'; tbl.since=tbl.since||nowStr; tbl.items=JSON.parse(JSON.stringify(currentOrder.items)); sourceLabel='Dine-In ? '+tbl.name; } }
+      else if(currentOrder.type==='delivery'){ sourceLabel=currentOrder.deliveryPlatform.split(' ')[0]; }
+      dispatchItemsToKds(sourceLabel, currentOrder.items); renderFloorPlan(); showToast('Pesanan disimpan & tiket dikirim ke Bar/Dapur ('+sourceLabel+')');
+    }
+    function dispatchItemsToKds(sourceLabel, itemsList){
+      const orderNum='ORD-'+Math.floor(1044+Math.random()*900); const nowStr=new Date().toTimeString().slice(0,5);
+      const kdsItems=itemsList.map(it=>({name:it.qty+'x '+it.name, station:it.station, mods:it.modifiers.join(', ')+(it.note?' ? Note: '+it.note:''), done:false}));
+      kdsTickets.unshift({id:orderNum, source:sourceLabel, time:nowStr, elapsedSec:0, status:'new', items:kdsItems});
+      const barCount=kdsItems.filter(i=>i.station==='bar').length, kitCount=kdsItems.filter(i=>i.station==='kitchen').length;
+      if(barCount>0) addPrinterLog('['+nowStr+'] PRINT -> BAR01 ('+orderNum+'): '+barCount+' minuman ('+sourceLabel+')');
+      if(kitCount>0) addPrinterLog('['+nowStr+'] PRINT -> KITCHEN02 ('+orderNum+'): '+kitCount+' makanan ('+sourceLabel+')');
+      renderKdsBoard();
+    }
+    function openPaymentModal(){
+      if(currentOrder.items.length===0){ showToast('Keranjang masih kosong.'); return; }
+      const b=calculateBillBreakdown(); document.getElementById('pay-modal-total').textContent=formatRp(b.grandTotal);
+      document.getElementById('cash-received-input').value=b.grandTotal; selectPayMethod('Tunai'); calculateCashChange();
+      document.getElementById('payment-modal').classList.remove('hidden');
+    }
+    function selectPayMethod(method){
+      selectedPayMethod=method;
+      document.querySelectorAll('.pm-btn').forEach(btn=>{ btn.className = btn.id==='pm-'+method ? 'pm-btn p-2.5 rounded-xl border-2 border-terracotta bg-amberlight/50 font-bold text-center' : 'pm-btn p-2.5 rounded-xl border border-stoneborder font-bold text-center hover:bg-cream'; });
+      if(method==='Tunai'){ document.getElementById('pay-cash-section').classList.remove('hidden'); document.getElementById('pay-qris-section').classList.add('hidden'); }
+      else { document.getElementById('pay-cash-section').classList.add('hidden'); document.getElementById('pay-qris-section').classList.remove('hidden'); }
+    }
+    function setQuickCash(val){ const b=calculateBillBreakdown(); document.getElementById('cash-received-input').value = val==='exact'?b.grandTotal:val; calculateCashChange(); }
+    function calculateCashChange(){
+      const b=calculateBillBreakdown(); const paid=Number(document.getElementById('cash-received-input').value)||0; const change=paid-b.grandTotal; const el=document.getElementById('cash-change-display');
+      if(change<0){ el.textContent='Kurang '+formatRp(Math.abs(change)); el.className='font-mono font-extrabold text-base text-red-600'; }
+      else { el.textContent=formatRp(change); el.className='font-mono font-extrabold text-base text-sage'; }
+    }
+    function finalizeTransaction(){
+      const b=calculateBillBreakdown(); const paid=selectedPayMethod==='Tunai'?(Number(document.getElementById('cash-received-input').value)||0):b.grandTotal;
+      if(selectedPayMethod==='Tunai' && paid<b.grandTotal){ showToast('Nominal uang tunai kurang dari total tagihan.'); return; }
+      let txCogs=0;
+      currentOrder.items.forEach(item=>{
+        const menu=menuCatalog.find(m=>m.id===item.menuId);
+        if(menu&&menu.recipe){ menu.recipe.forEach(r=>{ const ing=ingredients.find(i=>i.id===r.ingId); if(ing){ const usedQty=r.qty*item.qty; ing.stock=Math.max(0,ing.stock-usedQty); txCogs+=usedQty*ing.costPerUnit; } }); }
+        if(item.modifiers.includes('Oat Milk')){ const oat=ingredients.find(i=>i.id==='ING-03'); if(oat){ oat.stock=Math.max(0,oat.stock-(120*item.qty)); txCogs+=120*item.qty*oat.costPerUnit; } }
+      });
+      const nowStr=new Date().toTimeString().slice(0,5);
+      const sourceLabel=currentOrder.type==='dine-in'?'Dine-In ('+currentOrder.tableId+')':currentOrder.type==='takeaway'?'Takeaway':currentOrder.deliveryPlatform.split(' ')[0];
+      dispatchItemsToKds(sourceLabel, currentOrder.items);
+      if(currentOrder.type==='dine-in'){ const tbl=tables.find(t=>t.id===currentOrder.tableId); if(tbl){ tbl.status='available'; tbl.guestName=''; tbl.since=''; tbl.items=[]; } }
+      let memberFooter='';
+      if(currentOrder.memberId){ const mem=members.find(m=>m.id===currentOrder.memberId); if(mem){ const earnedPts=Math.floor(b.grandTotal/1000); mem.points+=earnedPts; mem.stamps=Math.min(10,mem.stamps+1); memberFooter='Member: '+mem.name+' (+'+earnedPts+' Poin | Stamp: '+mem.stamps+'/10)'; } }
+      const invId='INV-'+Math.floor(100+Math.random()*899);
+      const txRecord={id:invId,time:nowStr,shift:getCurrentShiftName(),dayOffset:0,type:sourceLabel,method:selectedPayMethod,total:b.grandTotal,cogs:txCogs,itemsSummary:currentOrder.items.map(i=>i.qty+'x '+i.name).join(', ')};
+      completedTransactions.unshift(txRecord);
+      if(!isOnline){ offlineSyncQueue.push(txRecord); updateSyncBadge(); }
+      const change=paid-b.grandTotal;
+      document.getElementById('receipt-printable').innerHTML = '<div class="text-center border-b border-dashed border-stone-400 pb-3 mb-3"><div class="font-extrabold text-sm tracking-wider">STARBAS COFFEE ROASTERY</div><div class="text-[10px] text-stone-500">Jl. Raya Kopi No. 88, Lampung Selatan</div><div class="text-[10px] text-stone-500">Telp: (0721) 889-120 ? NPWP: 09.412.881.2</div></div>'+
+        '<div class="flex justify-between text-[10px] mb-1"><span>No. Struk: '+invId+'</span><span>'+nowStr+' WIB</span></div>'+
+        '<div class="flex justify-between text-[10px] border-b border-dashed border-stone-400 pb-2 mb-2"><span>Tipe: '+sourceLabel+'</span><span>Metode: '+selectedPayMethod+'</span></div>'+
+        '<div class="space-y-1.5 border-b border-dashed border-stone-400 pb-2.5 mb-2.5">'+currentOrder.items.map(it=>'<div><div class="flex justify-between font-bold"><span>'+it.qty+'x '+it.name+'</span><span>'+formatRp((it.basePrice+it.modPrice)*it.qty)+'</span></div><div class="text-[10px] text-stone-500 pl-3">'+it.modifiers.join(', ')+'</div></div>').join('')+'</div>'+
+        '<div class="space-y-1 text-[10px] border-b border-dashed border-stone-400 pb-2.5 mb-2.5"><div class="flex justify-between"><span>Subtotal</span><span>'+formatRp(b.subtotal)+'</span></div>'+ (b.extraCharge>0?'<div class="flex justify-between"><span>'+b.extraLabel+'</span><span>'+formatRp(b.extraCharge)+'</span></div>':'') + (b.discount>0?'<div class="flex justify-between"><span>Diskon</span><span>-'+formatRp(b.discount)+'</span></div>':'') +'<div class="flex justify-between"><span>Service & PB1 (16%)</span><span>'+formatRp(b.serviceAndTax)+'</span></div><div class="flex justify-between font-extrabold text-xs pt-1"><span>TOTAL BAYAR</span><span>'+formatRp(b.grandTotal)+'</span></div><div class="flex justify-between"><span>Diterima ('+selectedPayMethod+')</span><span>'+formatRp(paid)+'</span></div><div class="flex justify-between"><span>Kembalian</span><span>'+formatRp(change)+'</span></div></div>'+
+        (memberFooter?'<div class="text-center text-[10px] font-bold bg-stone-100 p-1.5 rounded mb-2">'+memberFooter+'</div>':'')+
+        '<div class="text-center text-[10px] text-stone-500"><div>WiFi: Starbas_Guest / Pass: kopienak</div><div class="mt-1 font-bold">Terima Kasih Telah Menyeduh Bersama Kami!</div></div>';
+      currentOrder.items=[]; currentOrder.discountPercent=0; currentOrder.discountFixed=0; currentOrder.discountLabel='';
+      closeModal('payment-modal'); document.getElementById('receipt-modal').classList.remove('hidden');
+      renderCart(); renderFloorPlan(); renderInventoryTable(); updateLowStockAlerts(); renderReports();
+    }
+
+    function openSplitBillModal(){
+      if(currentOrder.items.length===0){ showToast('Tidak ada item dalam tagihan untuk dipisah.'); return; }
+      updateEqualSplitPreview();
+      document.getElementById('split-items-checklist').innerHTML = currentOrder.items.map((it,idx)=>'<label class="flex items-center justify-between p-2 rounded-xl border border-stoneborder bg-cream/50 cursor-pointer"><div class="flex items-center gap-2"><input type="checkbox" class="split-item-cb accent-terracotta" value="'+idx+'" /><span class="font-semibold">'+it.qty+'x '+it.name+'</span></div><span class="font-mono font-bold">'+formatRp((it.basePrice+it.modPrice)*it.qty)+'</span></label>').join('');
+      document.getElementById('split-bill-modal').classList.remove('hidden');
+    }
+    function updateEqualSplitPreview(){ const pax=Math.max(2,Number(document.getElementById('split-pax-input').value)||2); const b=calculateBillBreakdown(); document.getElementById('split-pax-result').textContent=formatRp(b.grandTotal/pax)+' / org'; }
+    function payOneEqualSplit(){ const pax=Math.max(2,Number(document.getElementById('split-pax-input').value)||2); const b=calculateBillBreakdown(); const portion=Math.round(b.grandTotal/pax); completedTransactions.unshift({id:'INV-SPL-'+Math.floor(10+Math.random()*89),time:new Date().toTimeString().slice(0,5),shift:getCurrentShiftName(),dayOffset:0,type:'Split Bill (1/'+pax+')',method:'QRIS',total:portion,cogs:Math.round(portion*0.3),itemsSummary:'Pembayaran Split Bill Rata'}); closeModal('split-bill-modal'); renderReports(); showToast('1 bagian Split Bill ('+formatRp(portion)+') berhasil dibayar!'); }
+    function executeItemSplit(){ const checked=Array.from(document.querySelectorAll('.split-item-cb:checked')).map(cb=>Number(cb.value)); if(checked.length===0||checked.length===currentOrder.items.length){ showToast('Pilih sebagian item untuk dipisahkan ke tagihan terpisah.'); return; } const splitItems=checked.map(idx=>currentOrder.items[idx]); const splitBill=calculateBillBreakdown(splitItems); currentOrder.items=currentOrder.items.filter((_,idx)=>!checked.includes(idx)); completedTransactions.unshift({id:'INV-SPL-'+Math.floor(10+Math.random()*89),time:new Date().toTimeString().slice(0,5),shift:getCurrentShiftName(),dayOffset:0,type:'Split Bill Item',method:'Tunai',total:splitBill.grandTotal,cogs:Math.round(splitBill.subtotal*0.32),itemsSummary:splitItems.map(i=>i.qty+'x '+i.name).join(', ')}); closeModal('split-bill-modal'); renderCart(); renderReports(); showToast('Item terpilih lunas ('+formatRp(splitBill.grandTotal)+'). Sisa item tetap di meja.'); }
+    function openMergeBillModal(){ const activeTables=tables.filter(t=>t.items.length>0); if(activeTables.length<2){ showToast('Minimal harus ada 2 meja terisi untuk menggabungkan tagihan.'); return; } const options=activeTables.map(t=>'<option value="'+t.id+'">'+t.name+' ('+t.guestName+' ? '+t.items.length+' item)</option>').join(''); document.getElementById('merge-target-table').innerHTML=options; document.getElementById('merge-source-table').innerHTML=options; document.getElementById('merge-source-table').selectedIndex=1; document.getElementById('merge-bill-modal').classList.remove('hidden'); }
+    function executeMergeTables(){ const targetId=document.getElementById('merge-target-table').value, sourceId=document.getElementById('merge-source-table').value; if(targetId===sourceId){ showToast('Pilih dua meja yang berbeda.'); return; } const target=tables.find(t=>t.id===targetId), source=tables.find(t=>t.id===sourceId); target.items=[...target.items,...source.items]; target.guestName=target.guestName+' + '+source.name; source.items=[]; source.status='available'; source.guestName=''; source.since=''; closeModal('merge-bill-modal'); loadTableIntoPos(targetId); renderFloorPlan(); showToast('Tagihan '+source.name+' berhasil digabung ke '+target.name+'!'); }
+    function applyBundlePromo(){ currentOrder.discountLabel='Bundle Kopi + Pastry (-Rp 8.000)'; currentOrder.discountFixed=8000; currentOrder.discountPercent=0; renderCart(); showToast('Promo Bundle Kopi + Croissant diterapkan!'); }
+    function openPromoModal(){ document.getElementById('promo-modal').classList.remove('hidden'); }
+    function setDiscount(label,pct){ currentOrder.discountLabel=label; currentOrder.discountPercent=pct; currentOrder.discountFixed=0; closeModal('promo-modal'); renderCart(); showToast('Promo '+label+' aktif!'); }
+    function applyManualDiscount(){ const pct=Number(document.getElementById('manual-discount-input').value)||0; if(pct>20 && !(currentUser && currentUser.role==='owner')){ showToast('Akses ditolak: diskon di atas 20% hanya untuk Owner.'); return; } setDiscount('Diskon Manual ('+pct+'%)', pct); }
+    function toggleTaxCharge(checked){ currentOrder.includeTax=checked; renderCart(); }
+    function openMemberModal(){ document.getElementById('member-list-container').innerHTML=members.map(m=>'<div onclick="selectMember(\''+m.id+'\')" class="p-3 rounded-2xl border border-stoneborder hover:border-sage bg-cream/60 cursor-pointer flex items-center justify-between"><div><div class="font-bold text-espresso text-sm">'+m.name+' <span class="text-[10px] px-2 py-0.5 rounded-full bg-amberlight text-amber-900 ml-1">'+m.tier+'</span></div><div class="text-[11px] text-stone-500 mt-0.5">'+m.phone+' ? Stamp Kopi: '+m.stamps+'/10</div></div><div class="text-right"><div class="font-mono font-bold text-sage text-sm">'+m.points+' Pts</div><span class="text-[10px] underline text-terracottadark">Pilih Member</span></div></div>').join(''); document.getElementById('member-modal').classList.remove('hidden'); }
+    function selectMember(memId){ currentOrder.memberId=memId; const mem=members.find(m=>m.id===memId); document.getElementById('selected-member-info').innerHTML='<span class="font-bold text-espresso">'+mem.name+'</span><span class="ml-1.5 font-mono text-[11px] text-sage font-bold">('+mem.points+' Pts ? '+mem.stamps+'/10 Stamp)</span>'; closeModal('member-modal'); showToast('Member '+mem.name+' terhubung ke pesanan.'); }
+
+    function renderFloorPlan(){
+      const zones=['Indoor AC','Espresso Bar Counter','Outdoor Terrace']; const container=document.getElementById('floor-plan-container');
+      const occupiedCount=tables.filter(t=>t.status!=='available').length; document.getElementById('nav-table-badge').textContent=occupiedCount;
+      container.innerHTML=zones.map(zone=>{ const zoneTables=tables.filter(t=>t.zone===zone); return '<div class="bg-white rounded-3xl border border-stoneborder p-4 md:p-5"><div class="flex items-center justify-between mb-3.5"><h2 class="font-extrabold text-sm uppercase tracking-wider text-roasted">'+zone+'</h2><span class="text-xs text-stone-400">'+zoneTables.length+' Meja</span></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">'+zoneTables.map(t=>{
+        const total=t.items.reduce((s,i)=>s+((i.basePrice+i.modPrice)*i.qty),0); let borderClass='border-sage/40 bg-sagelight/30', badge='<span class="px-2 py-0.5 rounded-full bg-sage text-white text-[10px] font-bold">Kosong</span>';
+        if(t.status==='occupied'){ borderClass='border-terracotta bg-amberlight/40'; badge='<span class="px-2 py-0.5 rounded-full bg-terracotta text-white text-[10px] font-bold">Terisi</span>'; }
+        else if(t.status==='billing'){ borderClass='border-amberwarm bg-amber-100/60'; badge='<span class="px-2 py-0.5 rounded-full bg-amberwarm text-espresso text-[10px] font-bold">Menunggu Bayar</span>'; }
+        else if(t.status==='reserved'){ borderClass='border-stone-400 bg-parchment'; badge='<span class="px-2 py-0.5 rounded-full bg-stone-600 text-white text-[10px] font-bold">Reservasi</span>'; }
+        return '<div class="rounded-2xl border-2 '+borderClass+' p-4 hover:shadow-md transition flex flex-col justify-between min-h-[135px]"><div onclick="loadTableIntoPos(\''+t.id+'\')" class="cursor-pointer flex-1"><div class="flex items-center justify-between"><span class="font-extrabold text-base text-espresso">'+t.name+'</span>'+badge+'</div><div class="my-2 text-xs">'+(t.status==='available'?'<span class="text-stone-500">Kapasitas '+t.seats+' Kursi ? Siap Terima Tamu</span>':'<div class="font-bold text-espresso truncate">'+esc(t.guestName)+'</div><div class="text-[11px] text-stone-500">Sejak '+esc(t.since)+' WIB ? '+t.items.length+' Menu</div>')+'</div><div class="pt-2 border-t border-stoneborder/80 flex items-center justify-between text-xs"><span class="font-mono font-bold text-espresso">'+(total>0?formatRp(total):'-')+'</span><span class="font-bold text-terracottadark">Buka POS &rarr;</span></div></div>'+'</div>';
+      }).join('')+'</div></div>'; }).join('');
+    }
+    function clearTable(tableId){
+      const tbl=tables.find(t=>t.id===tableId); if(!tbl) return;
+      const doClear = () => {
+        if(tbl.pendingOrderId){ incomingOrders = incomingOrders.filter(o=>o.id!==tbl.pendingOrderId); }
+        tbl.status='available'; tbl.guestName=''; tbl.since=''; tbl.items=[]; tbl.pendingOrderId=null;
+        if(currentOrder.tableId===tableId){ currentOrder.type='dine-in'; currentOrder.tableId=null; currentOrder.items=[]; renderCart(); renderOrderContextBar(); }
+        renderFloorPlan(); renderIncomingOrders(); updateIncomingBadge(); showToast(tbl.name+' dikosongkan.');
+      };
+      if(window.Swal){
+        Swal.fire({icon:'warning',title:'Kosongkan '+esc(tbl.name)+'?',text:'Pastikan pelanggan sudah meninggalkan meja. Data pesanan aktif di meja akan dihapus dari denah.',showCancelButton:true,confirmButtonText:'Ya, kosongkan',cancelButtonText:'Batal',confirmButtonColor:'#dc2626'}).then(r=>{ if(r.isConfirmed) doClear(); });
+      } else if(confirm('Kosongkan '+tbl.name+'?')) doClear();
+    }
+    function loadTableIntoPos(tableId){ const tbl=tables.find(t=>t.id===tableId); if(!tbl) return; if(tbl.pendingOrderId){ switchTab('pos'); openIncomingOrderDetail(tbl.pendingOrderId); showToast(tbl.name+' memiliki pesanan menunggu pembayaran. Konfirmasi pembayaran di awal.'); return; } currentOrder.type='dine-in'; currentOrder.tableId=tableId; currentOrder.items=JSON.parse(JSON.stringify(tbl.items.filter(i=>!i.pendingPayment))); setOrderType('dine-in'); switchTab('pos'); showToast('Membuka '+tbl.name+' di Terminal Kasir'); }
+
+    function setKdsFilter(filter){ kdsStationFilter=filter; document.querySelectorAll('.kds-filter-btn').forEach(b=>{ b.className='kds-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-stoneborder text-espresso'; }); document.getElementById('kds-filter-'+filter).className='kds-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-espresso text-cream'; const colBar=document.getElementById('kds-col-bar'), colKit=document.getElementById('kds-col-kitchen'); if(filter==='bar'){colBar.classList.remove('hidden');colKit.classList.add('hidden');} else if(filter==='kitchen'){colBar.classList.add('hidden');colKit.classList.remove('hidden');} else {colBar.classList.remove('hidden');colKit.classList.remove('hidden');} }
+    function renderKdsBoard(){ const barList=document.getElementById('bar-tickets-list'), kitList=document.getElementById('kitchen-tickets-list'); let barHtml='', kitHtml='', barCount=0, kitCount=0; kdsTickets.forEach((ticket,tIdx)=>{ const mins=Math.floor(ticket.elapsedSec/60), secs=String(ticket.elapsedSec%60).padStart(2,'0'), isLate=mins>=8; const barItems=ticket.items.filter(i=>i.station==='bar'), kitItems=ticket.items.filter(i=>i.station==='kitchen'); if(barItems.length>0){barCount++; barHtml+=buildTicketCard(ticket,tIdx,barItems,mins+':'+secs,isLate);} if(kitItems.length>0){kitCount++; kitHtml+=buildTicketCard(ticket,tIdx,kitItems,mins+':'+secs,isLate);} }); barList.innerHTML=barHtml||'<div class="text-center text-xs text-stone-400 py-10">Semua pesanan minuman selesai ?</div>'; kitList.innerHTML=kitHtml||'<div class="text-center text-xs text-stone-400 py-10">Semua pesanan dapur selesai ??</div>'; document.getElementById('bar-ticket-count').textContent=barCount; document.getElementById('kitchen-ticket-count').textContent=kitCount; document.getElementById('nav-kds-badge').textContent=kdsTickets.length; }
+    function buildTicketCard(ticket,tIdx,stationItems,timerStr,isLate){ 
+      var itemsHtml = stationItems.map(function(it){
+        var safeName = esc(it.name);
+        var jsName = safeName.replace(/&#39;/g, "\\&#39;");
+        return '<div onclick="toggleKdsItemDone('+tIdx+',\''+jsName+'\')" class="flex items-start gap-2 cursor-pointer text-xs '+(it.done?'line-through text-stone-400':'text-espresso')+'">' +
+          '<input type="checkbox" '+(it.done?'checked':'')+' class="mt-0.5 accent-sage" />' +
+          '<div><div class="font-bold">'+safeName+'</div><div class="text-[11px] text-stone-500">'+esc(it.mods)+'</div></div></div>';
+      }).join('');
+      return '<div class="bg-white rounded-2xl border '+(isLate?'border-red-400':'border-stoneborder')+' p-3.5 shadow-xs">' +
+        '<div class="flex items-center justify-between pb-2 mb-2 border-b border-stoneborder">' +
+          '<div><span class="font-mono font-extrabold text-xs text-espresso">'+esc(ticket.id)+'</span><div class="text-[11px] font-bold text-terracottadark">'+esc(ticket.source)+'</div></div>' +
+          '<span class="px-2 py-1 rounded-lg font-mono text-xs font-bold '+(isLate?'bg-red-100 text-red-700':'bg-amberlight text-amber-900')+'">'+esc(timerStr)+'</span>' +
+        '</div>' +
+        '<div class="space-y-2 mb-3">'+itemsHtml+'</div>' +
+        '<button onclick="completeKdsTicket('+tIdx+')" class="w-full py-2 rounded-xl bg-sage hover:bg-[#31634B] text-white font-bold text-xs transition">Tandai Siap Diantar</button></div>';
+    }
+    function toggleKdsItemDone(tIdx,itemName){ var decoded=String(itemName).replace(/&#39;/g,"'"); const item=kdsTickets[tIdx].items.find(i=>i.name===decoded || esc(i.name)===itemName); if(item) item.done=!item.done; renderKdsBoard(); }
+    function completeKdsTicket(tIdx){ const removed=kdsTickets.splice(tIdx,1)[0]; addPrinterLog('[DONE] Tiket '+removed.id+' ('+removed.source+') siap disajikan.'); renderKdsBoard(); showToast('Pesanan '+removed.id+' selesai & siap diantar!'); }
+    function addPrinterLog(msg){ const log=document.getElementById('printer-spool-log'); log.innerHTML='<div class="p-2 rounded-lg bg-roasted/70 border border-[#5B4230]">'+msg+'</div>'+log.innerHTML; }
+
+    function setInvSubTab(sub){ ['stock','recipes','po'].forEach(sv=>{ document.getElementById('inv-view-'+sv).classList.add('hidden'); document.getElementById('inv-tab-'+sv).className='inv-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600'; }); document.getElementById('inv-view-'+sub).classList.remove('hidden'); document.getElementById('inv-tab-'+sub).className='inv-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-espresso shadow-sm'; }
+    function renderInventoryTable(){
+      const lowItems = ingredients.filter(i => i.stock <= i.minStock);
+      const totalValue = ingredients.reduce((sum,i)=>sum + (i.stock * i.costPerUnit), 0);
+      document.getElementById('inv-kpi-total').textContent = ingredients.length;
+      document.getElementById('inv-kpi-low').textContent = lowItems.length;
+      document.getElementById('inv-kpi-value').textContent = formatRp(totalValue);
+      document.getElementById('inventory-cards').innerHTML = ingredients.map(ing => {
+        const isLow = ing.stock <= ing.minStock;
+        const pct = Math.max(4, Math.min(100, Math.round((ing.stock / Math.max(ing.minStock * 2, 1)) * 100)));
+        return '<div class="bg-white rounded-2xl border '+(isLow?'border-red-200':'border-stoneborder')+' p-4 flex flex-col gap-3 shadow-sm">' +
+          '<div class="flex items-start justify-between gap-3">' +
+            '<div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-parchment text-stone-500">'+ing.id+'</span><span class="text-[10px] px-2 py-0.5 rounded-md '+(isLow?'bg-red-100 text-red-700':'bg-sagelight text-sage')+' font-bold">'+(isLow?'Stok Menipis':'Aman')+'</span></div>' +
+            '<h3 class="font-bold text-sm text-espresso mt-1.5 leading-snug">'+esc(ing.name)+'</h3><div class="text-[11px] text-stone-500">'+esc(ing.category)+'</div></div>' +
+            '<div class="w-10 h-10 rounded-xl '+(isLow?'bg-red-50 text-red-600':'bg-cream text-espresso')+' flex items-center justify-center shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>' +
+          '</div>' +
+          '<div><div class="flex justify-between text-[11px] mb-1"><span class="text-stone-500">Stok tersedia</span><span class="font-mono font-bold '+(isLow?'text-red-600':'text-espresso')+'">'+Number(ing.stock).toLocaleString('id-ID')+' '+esc(ing.unit)+'</span></div>' +
+          '<div class="h-2 rounded-full bg-parchment overflow-hidden"><div class="h-full '+(isLow?'bg-red-500':'bg-sage')+'" style="width:'+pct+'%"></div></div>' +
+          '<div class="flex justify-between text-[11px] text-stone-400 mt-1"><span>Min: '+Number(ing.minStock).toLocaleString('id-ID')+' '+esc(ing.unit)+'</span><span>'+formatRp(ing.costPerUnit)+'/'+esc(ing.unit)+'</span></div></div>' +
+          '<div class="flex gap-2 pt-1"><button onclick="quickRestock(\''+ing.id+'\')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-espresso text-cream text-xs font-bold hover:bg-roasted transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>+ Restock</button><button onclick="openAddStockModal(\''+ing.id+'\')" class="px-3 py-2 rounded-xl border border-stoneborder bg-cream text-xs font-bold text-espresso hover:bg-parchment transition">Detail</button></div>' +
+        '</div>';
+      }).join('');
+      document.getElementById('po-ingredient').innerHTML = ingredients.map(i=>'<option value="'+i.id+'">'+i.name+' (Sisa: '+i.stock+' '+i.unit+')</option>').join('');
+      const addSel = document.getElementById('add-stock-ingredient');
+      if (addSel) addSel.innerHTML = ingredients.map(i=>'<option value="'+i.id+'">'+i.name+' ? '+i.stock+' '+i.unit+'</option>').join('');
+    }
+    function updateLowStockAlerts(){ const lowItems=ingredients.filter(i=>i.stock<=i.minStock); const banner=document.getElementById('low-stock-banner'); const navBadge=document.getElementById('nav-inv-badge'); if(lowItems.length>0){ banner.classList.remove('hidden'); navBadge.classList.remove('hidden'); document.getElementById('low-stock-banner-text').textContent=lowItems.length+' bahan baku menipis: '+lowItems.map(i=>i.name+' ('+i.stock+i.unit+')').join(', '); } else { banner.classList.add('hidden'); navBadge.classList.add('hidden'); } }
+    function quickRestock(ingId){ openAddStockModal(ingId, 'existing'); }
+    function renderRecipesGrid(){ document.getElementById('inv-view-recipes').innerHTML = menuCatalog.map(m=>{ let totalRecipeCost=0; const rows=m.recipe.map(r=>{ const ing=ingredients.find(i=>i.id===r.ingId); const cost=ing?ing.costPerUnit*r.qty:0; totalRecipeCost+=cost; return '<div class="flex justify-between text-stone-600"><span>? '+esc(ing?ing.name:r.ingId)+'</span><span class="font-mono font-semibold">'+r.qty+' '+(ing?ing.unit:'')+'</span></div>'; }).join(''); const margin=Math.round(((m.price-totalRecipeCost)/m.price)*100); return '<div class="bg-white rounded-2xl border border-stoneborder p-4 flex flex-col justify-between"><div><div class="flex justify-between items-start mb-2"><h3 class="font-bold text-sm text-espresso">'+m.name+'</h3><span class="px-2 py-0.5 rounded-md bg-sagelight text-sage font-mono font-bold text-[10px]">Margin '+margin+'%</span></div><div class="space-y-1 text-xs border-t border-stoneborder pt-2">'+rows+'</div></div><div class="mt-3 pt-2 border-t border-dashed border-stoneborder flex justify-between text-xs"><span class="text-stone-500">Modal Resep (HPP): <strong class="font-mono text-espresso">'+formatRp(totalRecipeCost)+'</strong></span><span class="text-stone-500">Jual: <strong class="font-mono text-terracottadark">'+formatRp(m.price)+'</strong></span></div></div>'; }).join(''); }
+    function createPurchaseOrder(){ if(currentUser && currentUser.role==='cashier'){ showToast('Akses Kasir: pembuatan PO dibatasi. Hubungi Owner.'); return; } const supplier=document.getElementById('po-supplier').value, ingId=document.getElementById('po-ingredient').value, qty=Number(document.getElementById('po-qty').value)||0, cost=Number(document.getElementById('po-cost').value)||0; const ing=ingredients.find(i=>i.id===ingId); if(!ing||qty<=0) return; ing.stock+=qty; purchaseOrders.unshift({id:'PO-2026-'+Math.floor(90+Math.random()*900), date:'04 Des 2026', supplier, item:ing.name+' (+'+qty+' '+ing.unit+')', total:cost, status:'Diterima & Masuk Stok'}); renderInventoryTable(); renderPoHistory(); updateLowStockAlerts(); showToast('PO diterbitkan! Stok '+ing.name+' bertambah +'+qty+' '+ing.unit+'.'); }
+    function renderPoHistory(){ document.getElementById('po-history-list').innerHTML = purchaseOrders.map(po=>'<div class="p-3 rounded-xl border border-stoneborder bg-cream/50 flex items-center justify-between"><div><div class="font-bold text-espresso">'+esc(po.id)+' ? '+esc(po.supplier)+'</div><div class="text-stone-500 mt-0.5">'+esc(po.item)+' ? '+esc(po.date)+'</div></div><div class="text-right"><div class="font-mono font-bold text-espresso">'+formatRp(po.total)+'</div><span class="text-[10px] px-2 py-0.5 rounded-full bg-sagelight text-sage font-bold">'+esc(po.status)+'</span></div></div>').join(''); }
+
+    function setAddStockMode(mode){
+      addStockMode = mode;
+      document.getElementById('add-stock-existing-fields').classList.toggle('hidden', mode !== 'existing');
+      document.getElementById('add-stock-new-fields').classList.toggle('hidden', mode !== 'new');
+      document.getElementById('add-stock-mode-existing').className = 'px-3 py-2 rounded-lg ' + (mode==='existing'?'bg-white font-bold text-espresso shadow-sm':'font-semibold text-stone-600');
+      document.getElementById('add-stock-mode-new').className = 'px-3 py-2 rounded-lg ' + (mode==='new'?'bg-white font-bold text-espresso shadow-sm':'font-semibold text-stone-600');
+    }
+    function openAddStockModal(ingId, mode='existing'){
+      setAddStockMode(mode);
+      const addSel = document.getElementById('add-stock-ingredient');
+      addSel.innerHTML = ingredients.map(i=>'<option value="'+i.id+'">'+i.name+' ? '+i.stock+' '+i.unit+'</option>').join('');
+      if (ingId) addSel.value = ingId;
+      document.getElementById('add-stock-qty').value = 1000;
+      document.getElementById('add-stock-cost').value = 0;
+      document.getElementById('add-stock-note').value = '';
+      document.getElementById('add-stock-modal').classList.remove('hidden');
+    }
+    function submitAddStock(){
+      const note = (document.getElementById('add-stock-note').value || '').trim();
+      if (addStockMode === 'existing') {
+        const ingId = document.getElementById('add-stock-ingredient').value;
+        const qty = Number(document.getElementById('add-stock-qty').value) || 0;
+        const cost = Number(document.getElementById('add-stock-cost').value) || 0;
+        const ing = ingredients.find(i=>i.id===ingId);
+        if (!ing || qty <= 0) { showToast('Masukkan jumlah restock yang valid.'); return; }
+        ing.stock += qty;
+        purchaseOrders.unshift({ id:'PO-2026-'+Math.floor(100+Math.random()*900), date:'04 Des 2026', supplier: note || 'Restock Manual', item: ing.name+' (+'+qty+' '+ing.unit+')', total: cost, status:'Diterima & Masuk Stok' });
+        showToast('Stok '+ing.name+' bertambah +'+qty+' '+ing.unit+'.');
+      } else {
+        const name = (document.getElementById('new-ing-name').value || '').trim();
+        const category = (document.getElementById('new-ing-category').value || '').trim() || 'Umum';
+        const stock = Number(document.getElementById('new-ing-stock').value) || 0;
+        const minStock = Number(document.getElementById('new-ing-min').value) || 0;
+        const unit = (document.getElementById('new-ing-unit').value || 'unit').trim();
+        const costPerUnit = Number(document.getElementById('new-ing-cost').value) || 0;
+        if (!name) { showToast('Nama bahan baku wajib diisi.'); return; }
+        const newId = 'ING-' + String(ingredients.length + 1).padStart(2,'0');
+        ingredients.push({ id:newId, name, category, stock, minStock, unit, costPerUnit });
+        if (stock > 0) purchaseOrders.unshift({ id:'PO-2026-'+Math.floor(100+Math.random()*900), date:'04 Des 2026', supplier: note || 'Bahan Baku Baru', item: name+' (stok awal '+stock+' '+unit+')', total: stock*costPerUnit, status:'Diterima & Masuk Stok' });
+        showToast('Bahan baku baru "'+name+'" ditambahkan.');
+      }
+      closeModal('add-stock-modal');
+      renderInventoryTable(); renderRecipesGrid(); renderPoHistory(); updateLowStockAlerts();
+    }
+
+    function getCurrentShiftName() {
+      const h = new Date().getHours();
+      return h >= 16 ? 'Shift 2' : 'Shift 1';
+    }
+    function updateHeaderShiftLabel() {
+      const label = getCurrentShiftName() === 'Shift 1' ? 'Shift 1 (08:00 - 16:00)' : 'Shift 2 (16:00 - 22:00)';
+      const el = document.getElementById('header-shift-label'); if (el) el.textContent = label;
+      const s = document.getElementById('shift-active-label'); if (s) s.textContent = getCurrentShiftName();
+    }
+    function setShiftFilter(f) {
+      shiftFilter = f;
+      ['all','Shift 1','Shift 2'].forEach(key => {
+        const id = key==='all' ? 'shift-filter-all' : key==='Shift 1' ? 'shift-filter-1' : 'shift-filter-2';
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className = 'shift-filter-btn px-2.5 py-1 rounded-md ' + (shiftFilter===key ? 'bg-white font-bold text-espresso shadow-sm' : 'font-semibold text-stone-600');
+      });
+      renderShiftLogs();
+    }
+    function renderShiftLogs() {
+      updateHeaderShiftLabel();
+      const body = document.getElementById('shift-log-body');
+      if (!body) return;
+      const rows = shiftLogs.filter(l => shiftFilter==='all' || l.shift===shiftFilter);
+      body.innerHTML = rows.map(l => {
+        let dur = '-';
+        if (l.clockIn && l.clockOut) {
+          const [ih,im]=l.clockIn.split(':').map(Number); const [oh,om]=l.clockOut.split(':').map(Number);
+          let mins = (oh*60+om) - (ih*60+im); if (mins < 0) mins += 24*60;
+          dur = Math.floor(mins/60)+'j '+(mins%60)+'m';
+        }
+        const status = l.clockOut ? '<span class="px-2 py-0.5 rounded-full bg-sagelight text-sage font-bold text-[10px]">Selesai</span>' : '<span class="px-2 py-0.5 rounded-full bg-amberlight text-amber-900 font-bold text-[10px]">Aktif</span>';
+        return '<tr><td class="py-2.5 px-2 font-mono text-stone-500">'+esc(l.date)+'</td><td class="py-2.5 px-2 font-semibold text-espresso">'+esc(l.employee)+' '+status+'</td><td class="py-2.5 px-2">'+esc(l.shift)+'</td><td class="py-2.5 px-2 font-mono">'+esc(l.clockIn||'-')+'</td><td class="py-2.5 px-2 font-mono">'+esc(l.clockOut||'-')+'</td><td class="py-2.5 px-2 font-mono">'+esc(dur)+'</td><td class="py-2.5 px-2 text-stone-500">'+esc(l.note||'-')+'</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="py-8 text-center text-stone-400">Belum ada data shift.</td></tr>';
+    }
+    function clockInShift() {
+      const employee = (document.getElementById('shift-employee-name').value || '').trim();
+      const shift = document.getElementById('shift-type').value;
+      const clockIn = document.getElementById('shift-clock-in').value || new Date().toTimeString().slice(0,5);
+      const note = (document.getElementById('shift-note').value || '').trim();
+      if (!employee) { showToast('Nama karyawan wajib diisi.'); return; }
+      const openLog = shiftLogs.find(l => l.employee.toLowerCase()===employee.toLowerCase() && l.shift===shift && !l.clockOut && l.date==='2026-12-04');
+      if (openLog) { showToast(employee+' sudah clock-in di '+shift+' dan belum clock-out.'); return; }
+      shiftLogs.unshift({ id:'SH-'+String(shiftLogs.length+1).padStart(3,'0'), date:'2026-12-04', employee, shift, clockIn, clockOut:null, note });
+      renderShiftLogs(); showToast('Jam masuk dicatat: '+employee+' ('+shift+' '+clockIn+')');
+    }
+    function clockOutShift() {
+      const employee = (document.getElementById('shift-employee-name').value || '').trim();
+      const shift = document.getElementById('shift-type').value;
+      const clockOut = document.getElementById('shift-clock-out').value || new Date().toTimeString().slice(0,5);
+      const note = (document.getElementById('shift-note').value || '').trim();
+      if (!employee) { showToast('Nama karyawan wajib diisi.'); return; }
+      const log = shiftLogs.find(l => l.employee.toLowerCase()===employee.toLowerCase() && l.shift===shift && !l.clockOut);
+      if (!log) { showToast('Tidak ditemukan clock-in aktif untuk '+employee+' di '+shift+'.'); return; }
+      log.clockOut = clockOut; if (note) log.note = log.note ? (log.note+' | '+note) : note;
+      renderShiftLogs(); showToast('Jam keluar dicatat: '+employee+' ('+shift+' '+clockOut+')');
+    }
+
+    function setReportPeriod(period){
+      reportPeriod = period;
+      ['shift1','shift2','daily','weekly','monthly','yearly'].forEach(p=>{
+        const btn=document.getElementById('rep-period-'+p);
+        if(!btn) return;
+        btn.className='rep-period-btn px-3 py-1.5 rounded-lg text-xs font-bold '+(reportPeriod===p?'bg-white text-espresso shadow-sm':'text-stone-600');
+      });
+      renderReports();
+    }
+    function getFilteredTransactions(){
+      return completedTransactions.filter(tx=>{
+        if(reportPeriod==='shift1') return tx.dayOffset===0 && tx.shift==='Shift 1';
+        if(reportPeriod==='shift2') return tx.dayOffset===0 && tx.shift==='Shift 2';
+        if(reportPeriod==='daily') return tx.dayOffset===0;
+        if(reportPeriod==='weekly') return tx.dayOffset>=-6 && tx.dayOffset<=0;
+        if(reportPeriod==='monthly') return tx.dayOffset>=-29 && tx.dayOffset<=0;
+        if(reportPeriod==='yearly') return tx.dayOffset>=-364 && tx.dayOffset<=0;
+        return true;
+      });
+    }
+    function renderReports(){
+      const ownerOnly = document.getElementById('reports-owner-only');
+      const restricted = document.getElementById('reports-restricted');
+      const isOwner = currentUser && currentUser.role === 'owner';
+      if (ownerOnly) ownerOnly.classList.toggle('hidden', !isOwner);
+      if (ownerOnly) ownerOnly.classList.toggle('flex', false);
+      if (restricted) { restricted.classList.toggle('hidden', isOwner); restricted.classList.toggle('flex', !isOwner); }
+      if (!isOwner) return;
+
+      const filtered = getFilteredTransactions();
+      const grossSales = filtered.reduce((s,t)=>s+t.total,0);
+      const totalCogs = filtered.reduce((s,t)=>s+t.cogs,0);
+      const grossProfit = grossSales-totalCogs;
+      const marginPct = grossSales>0?Math.round((grossProfit/grossSales)*100):0;
+      const aov = filtered.length>0?Math.round(grossSales/filtered.length):0;
+      document.getElementById('kpi-gross-sales').textContent=formatRp(grossSales);
+      document.getElementById('kpi-tx-count').textContent=filtered.length+' Transaksi';
+      document.getElementById('kpi-cogs').textContent=formatRp(totalCogs);
+      document.getElementById('kpi-gross-profit').textContent=formatRp(grossProfit);
+      document.getElementById('kpi-margin').textContent='Margin: '+marginPct+'%';
+      document.getElementById('kpi-aov').textContent=formatRp(aov);
+      const labels = {shift1:'Shift 1 (08:00-16:00)',shift2:'Shift 2 (16:00-22:00)',daily:'Harian',weekly:'Mingguan',monthly:'Bulanan',yearly:'Tahunan'};
+      const ranges = {shift1:'Hari ini ? Shift 1',shift2:'Hari ini ? Shift 2',daily:'Hari ini',weekly:'7 hari terakhir',monthly:'30 hari terakhir',yearly:'12 bulan terakhir'};
+      document.getElementById('report-filter-label').textContent=labels[reportPeriod];
+      document.getElementById('report-period-range').textContent=ranges[reportPeriod];
+      document.getElementById('report-chart-badge').textContent=labels[reportPeriod];
+      document.getElementById('kpi-period-note').textContent=ranges[reportPeriod];
+
+      let chartData = [];
+      if (reportPeriod==='shift1' || reportPeriod==='shift2' || reportPeriod==='daily') {
+        const buckets = ['08-10','10-12','12-14','14-16','16-18','18-20','20-22'];
+        chartData = buckets.map(b=>{
+          const [a,bh]=b.split('-').map(Number);
+          const val = filtered.filter(t=>{ const h=Number(t.time.split(':')[0]); return h>=a && h<bh; }).reduce((s,t)=>s+t.total,0);
+          return {label:b, value:val};
+        });
+      } else if (reportPeriod==='weekly') {
+        const days=['-6','-5','-4','-3','-2','-1','0'];
+        chartData = days.map(d=>({label:d==='0'?'Hari Ini':d+'h', value: completedTransactions.filter(t=>t.dayOffset===Number(d)).reduce((s,t)=>s+t.total,0)}));
+      } else if (reportPeriod==='monthly') {
+        chartData = [0,1,2,3].map(w=>{
+          const from=-((w+1)*7-1), to=-(w*7);
+          return {label:'M'+(4-w), value: completedTransactions.filter(t=>t.dayOffset>=from && t.dayOffset<=to).reduce((s,t)=>s+t.total,0)};
+        });
+      } else {
+        chartData = [11,8,5,2,0].map(m=>({label:m===0?'Bulan Ini':m+'bln', value: completedTransactions.filter(t=>t.dayOffset<=-m*30+15 && t.dayOffset>-m*30-15).reduce((s,t)=>s+t.total,0)}));
+      }
+      const maxVal = Math.max(1,...chartData.map(c=>c.value));
+      document.getElementById('report-chart').innerHTML = chartData.map(c=>'<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"><div class="w-full rounded-t-xl '+(c.value===maxVal && maxVal>1?'bg-terracotta':'bg-espresso/80')+'" style="height:'+Math.max(6,Math.round((c.value/maxVal)*100))+'%"></div><span class="font-mono text-[10px] text-stone-500">'+c.label+'</span></div>').join('');
+
+      const shift1 = completedTransactions.filter(t=>t.dayOffset===0 && t.shift==='Shift 1').reduce((s,t)=>s+t.total,0);
+      const shift2 = completedTransactions.filter(t=>t.dayOffset===0 && t.shift==='Shift 2').reduce((s,t)=>s+t.total,0);
+      const shiftMax = Math.max(1, shift1, shift2);
+      document.getElementById('shift-compare-list').innerHTML = [
+        {name:'Shift 1 (08:00-16:00)', val:shift1, color:'bg-sage'},
+        {name:'Shift 2 (16:00-22:00)', val:shift2, color:'bg-terracotta'}
+      ].map(r=>'<div><div class="flex justify-between mb-1"><span class="font-semibold text-espresso">'+r.name+'</span><span class="font-mono font-bold">'+formatRp(r.val)+'</span></div><div class="h-2.5 rounded-full bg-parchment overflow-hidden"><div class="h-full '+r.color+'" style="width:'+Math.round((r.val/shiftMax)*100)+'%"></div></div></div>').join('');
+
+      document.getElementById('transactions-history-list').innerHTML = filtered.slice().sort((a,b)=>b.dayOffset-a.dayOffset || b.time.localeCompare(a.time)).map(tx=>{
+        const dayLabel = tx.dayOffset===0?'Hari ini':(Math.abs(tx.dayOffset)+' hari lalu');
+        return '<div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border border-stoneborder hover:bg-cream/50"><div><span class="font-mono font-bold text-espresso">'+esc(tx.id)+'</span><span class="text-stone-400 mx-1.5">?</span><span class="font-semibold">'+esc(tx.time)+'</span><span class="ml-2 px-2 py-0.5 rounded-md bg-parchment text-espresso font-medium">'+esc(tx.type)+'</span><span class="ml-2 text-[10px] px-2 py-0.5 rounded-md '+(tx.shift==='Shift 1'?'bg-sagelight text-sage':'bg-amberlight text-amber-900')+' font-bold">'+esc(tx.shift)+'</span><div class="text-[11px] text-stone-500 mt-0.5">'+esc(dayLabel)+' ? '+esc(tx.itemsSummary)+'</div></div><div class="text-right"><div class="font-mono font-extrabold text-espresso">'+formatRp(tx.total)+'</div><div class="text-[10px] text-sage font-bold">'+esc(tx.method)+'</div></div></div>';
+      }).join('') || '<div class="text-center text-stone-400 py-8">Tidak ada transaksi pada filter ini.</div>';
+    }
+
+    function openQrCustomerModal(){ document.getElementById('qr-sim-table').innerHTML=tables.map(t=>'<option value="'+t.id+'">'+t.name+' ('+t.zone+')</option>').join(''); document.getElementById('qr-sim-menu-list').innerHTML=menuCatalog.slice(0,5).map(m=>{ const qty=qrSimQuantities[m.id]||0; return '<div class="p-3 rounded-2xl bg-white border border-stoneborder flex items-center justify-between gap-2"><div><div class="font-bold text-espresso">'+m.name+'</div><div class="font-mono text-[11px] text-terracottadark font-semibold">'+formatRp(m.price)+'</div></div><div class="flex items-center gap-1.5 bg-cream rounded-xl p-1 border border-stoneborder"><button onclick="changeQrSimQty(\''+m.id+'\',-1)" class="w-6 h-6 rounded-lg bg-white font-bold">-</button><span id="qr-qty-'+m.id+'" class="w-5 text-center font-mono font-bold">'+qty+'</span><button onclick="changeQrSimQty(\''+m.id+'\',1)" class="w-6 h-6 rounded-lg bg-white font-bold">+</button></div></div>'; }).join(''); document.getElementById('qr-customer-modal').classList.remove('hidden'); }
+    function changeQrSimQty(menuId,delta){ qrSimQuantities[menuId]=Math.max(0,(qrSimQuantities[menuId]||0)+delta); document.getElementById('qr-qty-'+menuId).textContent=qrSimQuantities[menuId]; }
+    function submitQrCustomerOrder(){ const tableId=document.getElementById('qr-sim-table').value; const tbl=tables.find(t=>t.id===tableId); const orderedItems=[]; Object.entries(qrSimQuantities).forEach(([menuId,qty])=>{ if(qty>0){ const m=menuCatalog.find(x=>x.id===menuId); orderedItems.push({uid:Date.now()+Math.random(),menuId:m.id,name:m.name,station:m.station,basePrice:m.price,modPrice:0,qty,modifiers:['QR Self-Order',m.station==='bar'?'Normal Sugar':'Warm Up'],note:'Order via Scan QR Meja'}); } }); if(orderedItems.length===0){ showToast('Pilih minimal 1 menu pada simulasi HP pelanggan.'); return; } placeQrOrderToTable(tbl, orderedItems, 'QR Menu'); closeModal('qr-customer-modal'); showToast('Pesanan QR dari '+tbl.name+' masuk ke POS & KDS Bar/Dapur!'); }
+
+    function calcItemsTotal(items){ return items.reduce((s,i)=>s + ((i.basePrice||0)+(i.modPrice||0)) * (i.qty||0), 0); }
+    function updateIncomingBadge(){
+      const pending = incomingOrders.filter(o=>o.status==='pending_payment').length;
+      const el=document.getElementById('incoming-orders-count'); if(el) el.textContent=pending;
+      const nav=document.getElementById('nav-pos-badge');
+      if(nav){ nav.textContent=pending; nav.classList.toggle('hidden', pending===0); }
+    }
+    function renderIncomingOrders(){
+      const list=document.getElementById('incoming-orders-list');
+      if(!list) return;
+      const pending=incomingOrders.filter(o=>o.status==='pending_payment');
+      if(pending.length===0){ list.innerHTML='<div class="text-xs text-stone-400 py-3 text-center">Belum ada pesanan masuk dari QR/Web Menu.</div>'; updateIncomingBadge(); return; }
+      list.innerHTML=pending.map(o=>{
+        const items=esc(o.items.map(i=>i.qty+'x '+i.name).join(', '));
+        return '<div class="rounded-xl border border-stoneborder bg-cream/40 p-3 flex flex-col md:flex-row md:items-center gap-3 justify-between">' +
+          '<div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-white border border-stoneborder text-stone-600">'+esc(o.id)+'</span><span class="text-[10px] px-2 py-0.5 rounded-full bg-amberlight text-amber-900 font-bold">Menunggu Pembayaran</span></div>' +
+          '<div class="font-bold text-sm text-espresso mt-1">'+esc(o.tableName)+' ? '+esc(o.customerName||'Tamu')+'</div>' +
+          '<div class="text-[11px] text-stone-500 mt-0.5">'+esc(o.createdAt)+' ? '+items+'</div></div>' +
+          '<div class="flex items-center gap-2 shrink-0"><div class="text-right mr-1"><div class="text-[10px] text-stone-500">Total</div><div class="font-mono font-extrabold text-espresso">'+formatRp(o.total)+'</div></div>' +
+          '<button onclick="openIncomingOrderDetail(\''+esc(o.id)+'\')" class="px-3 py-2 rounded-lg border border-stoneborder bg-white text-xs font-bold text-espresso hover:bg-parchment">Detail</button>' +
+          '<button onclick="confirmIncomingPayment(\''+esc(o.id)+'\',\'QRIS\')" class="px-3 py-2 rounded-lg bg-sage text-white text-xs font-bold hover:bg-[#31634B]">Bayar QRIS</button>' +
+          '<button onclick="confirmIncomingPayment(\''+esc(o.id)+'\',\'Tunai\')" class="px-3 py-2 rounded-lg bg-espresso text-cream text-xs font-bold hover:bg-roasted">Bayar Tunai</button></div></div>';
+      }).join('');
+      updateIncomingBadge();
+    }
+    function openIncomingOrderDetail(orderId){
+      const o=incomingOrders.find(x=>x.id===orderId); if(!o) return;
+      const rows=o.items.map(i=>'<tr><td class="py-1.5 pr-2">'+esc(i.qty+'x '+i.name)+'</td><td class="py-1.5 text-right font-mono">'+formatRp((i.basePrice+i.modPrice)*i.qty)+'</td></tr>').join('');
+      if(window.Swal){
+        Swal.fire({
+          title:'Detail Pesanan QR',
+          html:'<div style="text-align:left;font-size:13px"><div style="display:grid;grid-template-columns:90px 1fr;gap:4px"><div><b>No</b></div><div>'+esc(o.id)+'</div><div><b>Meja</b></div><div>'+esc(o.tableName)+' ('+esc(o.zone||'-')+')</div><div><b>Nama</b></div><div>'+esc(o.customerName||'Tamu')+'</div><div><b>Waktu</b></div><div>'+esc(o.createdAt)+'</div><div><b>Status</b></div><div>Menunggu pembayaran</div></div><table style="width:100%;margin-top:10px;border-top:1px solid #eee">'+rows+'</table><div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800"><span>Total</span><span>'+formatRp(o.total)+'</span></div><div style="margin-top:10px;padding:10px;border-radius:10px;background:#FFF7ED;color:#7C2D12;font-size:12px">Pembayaran dilakukan <b>di awal</b>. Setelah kasir konfirmasi Tunai/QRIS, pesanan otomatis diteruskan ke Bar/Dapur.</div></div>',
+          showCancelButton:true, confirmButtonText:'Konfirmasi QRIS', cancelButtonText:'Tutup', confirmButtonColor:'#3D7A5A'
+        }).then(r=>{ if(r.isConfirmed) confirmIncomingPayment(o.id,'QRIS'); });
+      }
+    }
+    function confirmIncomingPayment(orderId, method){
+      const o=incomingOrders.find(x=>x.id===orderId && x.status==='pending_payment'); if(!o) return;
+      const tbl=tables.find(t=>t.id===o.tableId);
+      const doConfirm = () => {
+        o.status='paid'; o.paymentMethod=method; o.paidAt=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+        if(tbl){
+          tbl.status='occupied'; tbl.guestName=safeText(o.customerName||'Tamu QR',40); tbl.since=o.paidAt;
+          tbl.pendingOrderId=null;
+          tbl.items = (tbl.items||[]).map(it => { if(it.incomingOrderId===o.id){ const c={...it}; delete c.pendingPayment; delete c.incomingOrderId; return c; } return it; });
+        }
+        // record transaction
+        completedTransactions.unshift({id:o.id, time:o.paidAt, shift:getCurrentShiftName(), dayOffset:0, type:'QR Prepaid '+o.tableName, method:method, total:o.total, cogs:Math.round(o.total*0.32), itemsSummary:o.items.map(i=>i.qty+'x '+i.name).join(', '), customerName:o.customerName||'Tamu'});
+        dispatchItemsToKds('QR '+o.tableName+' - '+(o.customerName||'Tamu'), o.items);
+        renderIncomingOrders(); renderFloorPlan(); renderReports(); renderKdsBoard();
+        showToast('Pembayaran '+method+' dikonfirmasi. Pesanan '+o.tableName+' diteruskan ke Bar/Dapur.');
+      };
+      if(window.Swal){
+        Swal.fire({icon:'question', title:'Konfirmasi pembayaran?', html:'<b>'+esc(o.tableName)+'</b><br>'+esc(o.customerName||'Tamu')+'<br>Total: <b>'+formatRp(o.total)+'</b><br>Metode: <b>'+esc(method)+'</b>', showCancelButton:true, confirmButtonText:'Konfirmasi Bayar', cancelButtonText:'Batal', confirmButtonColor:'#C45C3E'}).then(r=>{ if(r.isConfirmed) doConfirm(); });
+      } else { if(confirm('Konfirmasi pembayaran '+o.id+'?')) doConfirm(); }
+    }
+    function placeQrOrderToTable(tbl, orderedItems, sourcePrefix) {
+      if (!tbl || orderedItems.length===0) return null;
+      // Prepaid flow: create incoming order, mark table waiting payment, do NOT dispatch to KDS yet
+      const total = calcItemsTotal(orderedItems);
+      const customerName = safeText(document.getElementById('visitor-customer-name')?.value || '', 40) || 'Tamu QR';
+      const order = {
+        id: 'QR-' + Date.now().toString().slice(-6) + Math.floor(Math.random()*90+10),
+        tableId: tbl.id, tableName: tbl.name, zone: tbl.zone,
+        customerName,
+        items: JSON.parse(JSON.stringify(orderedItems)),
+        total, createdAt: new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),
+        status: 'pending_payment', source: sourcePrefix || 'QR Self-Order',
+        paymentMethod: null, paidAt: null, note: 'Menunggu konfirmasi & pembayaran di kasir'
+      };
+      incomingOrders.unshift(order);
+      tbl.status = 'billing';
+      tbl.guestName = customerName;
+      tbl.since = tbl.since || order.createdAt;
+      tbl.pendingOrderId = order.id;
+      // keep items visible for detail, but as pending
+      tbl.items = [...(tbl.items||[]), ...orderedItems.map(i=>({...i, pendingPayment:true, incomingOrderId:order.id}))];
+      renderFloorPlan(); renderIncomingOrders(); updateIncomingBadge();
+      showToast('Pesanan baru dari '+tbl.name+' menunggu pembayaran di kasir.');
+      return order;
+    }
+
+    let selectedVisitorTableId = null;
+    let visitorCategory = 'All';
+    let incomingOrders = []; // {id, tableId, tableName, items, total, createdAt, status:'pending_payment'|'paid'|'cancelled', source, paymentMethod, paidAt}
+    function visitorSwal(icon, title, text) {
+      if (window.Swal) return Swal.fire({ icon, title, text, confirmButtonColor:'#C45C3E' });
+      alert(title + '\n\n' + text); return Promise.resolve();
+    }
+    function getVisitorTableStatus(t) {
+      if (!t) return { available:false, label:'Tidak tersedia' };
+      if (t.status === 'available') return { available:true, label:'Tersedia' };
+      if (t.status === 'occupied') return { available:false, label:'Sedang Digunakan' };
+      if (t.status === 'billing') return { available:false, label:'Menunggu Pembayaran' };
+      if (t.status === 'reserved') return { available:false, label:'Direservasi' };
+      return { available:false, label:'Tidak tersedia' };
+    }
+    function selectVisitorTable(tableId) {
+      const tbl = tables.find(t=>t.id===tableId);
+      const st = getVisitorTableStatus(tbl);
+      if (!tbl) return;
+      if (!st.available) {
+        visitorSwal('warning', 'Meja tidak dapat dipilih', tbl.name + ' sedang ' + st.label.toLowerCase() + '. Silakan pilih meja lain yang tersedia.');
+        return;
+      }
+      selectedVisitorTableId = tbl.id;
+      renderVisitorMenu();
+    }
+    function clearVisitorCart() {
+      Object.keys(qrSimQuantities).forEach(k=>qrSimQuantities[k]=0);
+      renderVisitorMenu();
+    }
+    function setVisitorCategory(cat) { visitorCategory = cat; renderVisitorMenu(); }
+    function renderVisitorMenu() {
+      const grid = document.getElementById('visitor-table-grid');
+      const list = document.getElementById('visitor-menu-list');
+      const catWrap = document.getElementById('visitor-category-tabs');
+      if (!grid || !list) return;
+      if (window.__initialVisitorTable && tables.some(t=>t.id===window.__initialVisitorTable)) {
+        const init = tables.find(t=>t.id===window.__initialVisitorTable);
+        if (init && getVisitorTableStatus(init).available) selectedVisitorTableId = init.id;
+        window.__initialVisitorTable = null;
+      }
+      if (selectedVisitorTableId && !tables.some(t=>t.id===selectedVisitorTableId && getVisitorTableStatus(t).available)) selectedVisitorTableId = null;
+
+      grid.innerHTML = tables.map(t => {
+        const st = getVisitorTableStatus(t);
+        const selected = selectedVisitorTableId === t.id;
+        const base = st.available ? 'bg-white hover:border-sage hover:shadow-sm cursor-pointer' : 'bg-red-50/40 border-red-200 cursor-not-allowed opacity-90';
+        const sel = selected ? 'border-terracotta ring-2 ring-terracotta/20 bg-terracotta/5' : 'border-stoneborder';
+        return '<button type="button" onclick="selectVisitorTable(\''+esc(t.id)+'\')" class="text-left rounded-2xl border p-3 transition '+base+' '+sel+'">' +
+          '<div class="flex items-start justify-between gap-2"><div><div class="font-extrabold text-espresso">'+esc(t.name)+'</div><div class="text-[11px] text-stone-500">'+esc(t.zone)+'</div></div>' +
+          '<span class="text-[10px] px-2 py-0.5 rounded-full font-bold '+(st.available?'bg-sagelight text-sage':'bg-red-100 text-red-700')+'">'+esc(st.label)+'</span></div>' +
+          '<div class="mt-2 text-[11px] text-stone-500">'+(t.status==='occupied'?esc(t.guestName||'Tamu')+' ? '+esc(t.items?.length||0)+' item':'Kapasitas '+Number(t.capacity||0)+' orang')+'</div></button>';
+      }).join('');
+
+      const selectedTbl = tables.find(t=>t.id===selectedVisitorTableId);
+      const selectedLabel = document.getElementById('visitor-selected-table-label');
+      const selectedNote = document.getElementById('visitor-selected-table-note');
+      if (selectedLabel) selectedLabel.textContent = selectedTbl ? selectedTbl.name + ' ? ' + selectedTbl.zone : 'Belum memilih meja';
+      if (selectedNote) selectedNote.textContent = selectedTbl ? 'Meja siap menerima pesanan. Pesanan akan dikirim ke kasir, bar, dan dapur.' : 'Pilih meja yang tersedia untuk mulai memesan.';
+
+      const categories = ['All', ...new Set(menuCatalog.map(m=>m.category))];
+      if (catWrap) catWrap.innerHTML = categories.map(cat => {
+        const active = visitorCategory === cat;
+        return '<button onclick="setVisitorCategory(\''+esc(cat)+'\')" class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition '+(active?'bg-espresso text-cream border-espresso':'bg-cream text-stone-600 border-stoneborder hover:bg-parchment')+'">'+(cat==='All'?'Semua Menu':esc(cat))+'</button>';
+      }).join('');
+
+      const q = safeText(document.getElementById('visitor-menu-search')?.value || '', 60).toLowerCase();
+      const filtered = menuCatalog.filter(m => (visitorCategory==='All' || m.category===visitorCategory) && (!q || (m.name+' '+m.desc+' '+m.category).toLowerCase().includes(q)));
+      list.innerHTML = filtered.map(m => {
+        const qty = qrSimQuantities[m.id] || 0;
+        const img = safeImg(m.img);
+        return '<div class="bg-white rounded-2xl border border-stoneborder overflow-hidden shadow-sm hover:shadow-md transition">' +
+          '<div class="h-44 overflow-hidden bg-parchment relative">'+(img?'<img src="'+esc(img)+'" alt="'+esc(m.name)+'" class="w-full h-full object-cover" loading="lazy">':'') +
+            '<div class="absolute top-3 left-3 flex gap-2"><span class="px-2.5 py-1 rounded-lg bg-black/35 backdrop-blur-sm text-[10px] font-semibold text-white">'+esc(m.category)+'</span><span class="px-2.5 py-1 rounded-lg bg-white/90 text-[10px] font-bold text-espresso">'+(m.station==='bar'?'Minuman/Bar':'Makanan/Dapur')+'</span></div>' +
+          '</div>' +
+          '<div class="p-4"><div class="flex items-start justify-between gap-3"><div><h3 class="font-bold text-base text-espresso leading-snug">'+esc(m.name)+'</h3><p class="text-xs text-stone-500 mt-1 leading-relaxed line-clamp-2">'+esc(m.desc)+'</p></div></div>' +
+          '<div class="mt-4 flex items-center justify-between gap-3"><div><div class="text-[11px] text-stone-400">Harga</div><div class="font-mono font-extrabold text-espresso">'+formatRp(m.price)+'</div></div>' +
+          '<div class="flex items-center gap-1.5 bg-cream rounded-xl p-1 border border-stoneborder"><button onclick="changeVisitorQty(\''+esc(m.id)+'\',-1)" class="w-8 h-8 rounded-lg bg-white font-bold text-espresso hover:bg-parchment">-</button><span id="visitor-qty-'+esc(m.id)+'" class="w-7 text-center font-mono font-bold text-sm">'+qty+'</span><button onclick="changeVisitorQty(\''+esc(m.id)+'\',1)" class="w-8 h-8 rounded-lg bg-espresso text-cream font-bold hover:bg-roasted">+</button></div></div></div></div>';
+      }).join('') || '<div class="col-span-full py-14 text-center text-stone-400 border border-dashed border-stoneborder rounded-2xl">Menu tidak ditemukan.</div>';
+      updateVisitorTotal();
+    }
+    function changeVisitorQty(menuId, delta) {
+      qrSimQuantities[menuId] = Math.max(0, (qrSimQuantities[menuId] || 0) + delta);
+      const el = document.getElementById('visitor-qty-'+menuId);
+      if (el) el.textContent = qrSimQuantities[menuId];
+      const sim = document.getElementById('qr-qty-'+menuId);
+      if (sim) sim.textContent = qrSimQuantities[menuId];
+      updateVisitorTotal();
+    }
+    function updateVisitorTotal() {
+      let total = 0, count = 0;
+      Object.entries(qrSimQuantities).forEach(([id,qty])=>{ const m=menuCatalog.find(x=>x.id===id); if(m){ total += m.price*qty; count += qty; } });
+      const el = document.getElementById('visitor-total'); if (el) el.textContent = formatRp(total);
+      const c = document.getElementById('visitor-item-count'); if (c) c.textContent = count + ' item';
+      const warn = document.getElementById('visitor-table-warning');
+      const btn = document.getElementById('visitor-submit-btn');
+      const tableOk = !!selectedVisitorTableId && getVisitorTableStatus(tables.find(t=>t.id===selectedVisitorTableId)).available;
+      if (warn) warn.classList.toggle('hidden', tableOk || count===0);
+      if (btn) btn.disabled = count===0;
+    }
+    function submitVisitorOrder() {
+      const tbl = tables.find(t=>t.id===selectedVisitorTableId);
+      const st = getVisitorTableStatus(tbl);
+      const customerName = safeText(document.getElementById('visitor-customer-name')?.value || '', 40) || 'Tamu QR';
+      if (!tbl || !st.available) {
+        visitorSwal('warning', 'Meja belum dipilih / tidak tersedia', 'Silakan pilih meja yang tersedia sebelum mengirim pesanan.');
+        renderVisitorMenu();
+        return;
+      }
+      if (tbl.status !== 'available') {
+        visitorSwal('warning', 'Meja tidak tersedia', 'Meja ini sedang terisi/menunggu pembayaran. Silakan pilih meja lain.');
+        renderVisitorMenu();
+        return;
+      }
+      const orderedItems = [];
+      Object.entries(qrSimQuantities).forEach(([menuId,qty])=>{
+        if (qty>0) {
+          const m = menuCatalog.find(x=>x.id===menuId);
+          orderedItems.push({uid:Date.now()+Math.random(), menuId:m.id, name:m.name, station:m.station, basePrice:m.price, modPrice:0, qty, modifiers:['QR Self-Order'], note:'Pesanan dari Web Menu Pengunjung'});
+        }
+      });
+      if (orderedItems.length===0) { visitorSwal('info', 'Keranjang masih kosong', 'Pilih minimal satu menu makanan atau minuman.'); return; }
+      const order = placeQrOrderToTable(tbl, orderedItems, 'QR Self-Order');
+      Object.keys(qrSimQuantities).forEach(k=>qrSimQuantities[k]=0);
+      renderVisitorMenu();
+      const total = orderedItems.reduce((s,i)=>s+i.basePrice*i.qty,0);
+      if (window.Swal) {
+        Swal.fire({
+          icon:'success',
+          title:'Pesanan diterima!',
+          html:'Pesanan untuk <b>'+esc(tbl.name)+'</b> telah dikirim ke <b>Kasir</b>.<br><br><span style="color:#6B5B4E">Untuk menjaga alur operasional, <b>pembayaran dilakukan di awal</b> (Tunai/QRIS) melalui kasir. Setelah pembayaran dikonfirmasi, pesanan otomatis diteruskan ke Bar/Dapur dan meja Anda diproses.</span><br><br><div style="background:#F5F0EB;padding:10px 12px;border-radius:12px;text-align:left"><div><b>No. Pesanan:</b> '+esc(order?.id||'-')+'</div><div><b>Total:</b> '+formatRp(total)+'</div></div>',
+          confirmButtonText:'Mengerti',
+          confirmButtonColor:'#C45C3E'
+        });
+      } else {
+        showToast('Pesanan terkirim ke kasir. Pembayaran di awal sebelum diproses.');
+      }
+    }
+
+    function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+    function showToast(message){ const container=document.getElementById('toast-container'); const el=document.createElement('div'); el.className='bg-espresso text-cream px-4 py-3 rounded-2xl shadow-xl border border-roasted text-xs font-semibold flex items-center gap-2.5'; const dot=document.createElement('span'); dot.className='w-2 h-2 rounded-full bg-terracotta shrink-0'; const text=document.createElement('span'); text.textContent=String(message??''); el.append(dot,text); container.appendChild(el); setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity 0.3s ease'; setTimeout(()=>el.remove(),300); }, 3200); }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

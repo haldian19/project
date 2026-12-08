@@ -1,0 +1,17 @@
+{
+  "name": "starbas-pos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistem Point of Sale (POS) untuk Kafe Starbas",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
